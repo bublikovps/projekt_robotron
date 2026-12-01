@@ -1,165 +1,161 @@
 .footer {
-
   margin-top: 80px;
-
-  background:
-    linear-gradient(
-      180deg,
-      #081436 0%,
-      #06112e 100%
-    );
-
+  background: linear-gradient(180deg, #081436 0%, #06112e 100%);
   color: #dbe5f4;
-
-  border-top:
-    1px solid
-    rgba(255,255,255,.05);
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
 }
 
 .footer-container {
-
   max-width: 1440px;
-
   margin: 0 auto;
-
-  padding: 48px 24px 24px;
+  padding: 56px 24px 28px;
+  box-sizing: border-box;
 }
 
 .footer-top {
-
   display: grid;
-
-  grid-template-columns:
-    2fr 1fr 1fr 1fr;
-
+  grid-template-columns: 2fr 1fr 1fr 1fr;
   gap: 40px;
-
   margin-bottom: 40px;
 }
 
 .footer-brand h3 {
-
   margin-top: 0;
-
-  margin-bottom: 16px;
-
-  color: white;
-
-  font-size: 28px;
+  margin-bottom: 14px;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: 0.3px;
+  background: linear-gradient(45deg, #ffffff, var(--accent-color));
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  display: inline-block;
 }
 
 .footer-brand p {
-
-  line-height: 1.8;
-
+  margin: 0;
+  line-height: 1.7;
   color: #aebed6;
+  font-size: 14.5px;
+  max-width: 440px;
 }
 
 .footer-column {
-
   display: flex;
-
   flex-direction: column;
-
-  gap: 12px;
+  gap: 10px;
 }
 
 .footer-column h4 {
-
-  margin: 0 0 8px;
-
-  color: white;
-
-  font-size: 15px;
+  margin: 0 0 6px;
+  color: #ffffff;
+  font-size: 14px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
 }
 
 .footer-column a {
-
   color: #aebed6;
-
   text-decoration: none;
-
-  transition: color .2s ease;
+  font-size: 14.5px;
+  padding: 3px 0;
+  transition: color 0.2s ease, transform 0.2s ease;
 }
 
 .footer-column a:hover {
-
-  color: white;
+  color: var(--accent-color);
+  transform: translateX(3px);
 }
 
 .footer-project-note {
-
-  padding: 24px;
-
+  padding: 20px 24px;
   margin-bottom: 24px;
-
-  border-radius: 16px;
-
-  background:
-    rgba(255,255,255,.05);
-
-  border:
-    1px solid
-    rgba(255,255,255,.06);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.07);
 }
 
 .footer-project-note strong {
-
   display: block;
-
-  margin-bottom: 10px;
-
-  color: white;
-}
-
-.footer-project-note p {
-
-  margin: 0;
-
-  line-height: 1.8;
-
-  color: #aebed6;
-}
-
-.footer-bottom {
-
-  padding-top: 24px;
-
-  border-top:
-    1px solid
-    rgba(255,255,255,.08);
-
-  display: flex;
-
-  justify-content: space-between;
-
-  gap: 20px;
-
-  flex-wrap: wrap;
-
-  color: #94a3b8;
-
+  margin-bottom: 8px;
+  color: #ffffff;
   font-size: 14px;
 }
 
-@media (max-width: 1000px) {
+.footer-project-note p {
+  margin: 0;
+  line-height: 1.65;
+  color: #aebed6;
+  font-size: 13.5px;
+}
 
+.footer-bottom {
+  padding-top: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 24px;
+  flex-wrap: wrap;
+  color: #94a3b8;
+  font-size: 13.5px;
+}
+
+@media (max-width: 1024px) {
   .footer-top {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 24px;
+  }
 
-    grid-template-columns:
-      repeat(2, 1fr);
+  .footer-brand {
+    grid-column: 1 / -1;
+    padding-bottom: 8px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  }
+
+  .footer-brand p {
+    max-width: 680px;
   }
 }
 
-@media (max-width: 768px) {
+@media (max-width: 640px) {
+  .footer-container {
+    padding: 40px 18px 24px;
+  }
 
   .footer-top {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 28px 16px;
+    margin-bottom: 28px;
+  }
 
-    grid-template-columns: 1fr;
+  .footer-brand h3 {
+    font-size: 21px;
+  }
+
+  .footer-column a {
+    padding: 6px 0;
+    font-size: 14px;
+  }
+
+  .footer-project-note {
+    padding: 16px;
+    border-radius: 12px;
   }
 
   .footer-bottom {
-
     flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .footer-top {
+    grid-template-columns: 1fr;
+    gap: 24px;
   }
 }

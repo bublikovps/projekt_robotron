@@ -1,4 +1,5 @@
 .auth-layout {
+  position: relative;
   background-image: 
     linear-gradient(105deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.42) 55%, rgba(15, 23, 42, 0.65) 100%),
     url('/assets/homepage/hero-enterprise.jpg');
@@ -6,16 +7,17 @@
   background-position: center;
   background-repeat: no-repeat;
 
-  margin-left: calc(50% - 50vw + 7px);
-  margin-right: calc(50% - 50vw + 8px);
-  margin-top: -32px;
+  width: 100vw;
+  margin-left: calc(50% - 50vw);
+  margin-right: calc(50% - 50vw);
+  margin-top: -20px;
   margin-bottom: -80px;
 
-  min-height: calc(100vh - 70px);
+  min-height: max(1000px, calc(100dvh - 70px));
   display: flex;
   justify-content: flex-start;
   align-items: center;
-  padding: 40px 25%;
+  padding: 48px 18%;
   box-sizing: border-box;
 }
 
@@ -71,7 +73,7 @@ input {
   border: 1px solid #cbd5e1;
   border-radius: 10px;
   box-sizing: border-box;
-  font-size: 14px;
+  font-size: 16px;
   background-color: #ffffff;
   color: var(--primary-color);
   box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
@@ -157,6 +159,12 @@ input:focus {
   border: 1px solid #86efac;
 }
 
+@media (max-width: 1200px) {
+  .auth-layout {
+    padding: 40px 10%;
+  }
+}
+
 @media (max-width: 900px) {
   .auth-layout {
     justify-content: center;
@@ -167,7 +175,7 @@ input:focus {
 @media (max-width: 480px) {
   .auth-layout {
     padding: 20px 16px;
-    min-height: calc(100vh - 120px);
+    min-height: calc(100dvh - 80px);
   }
 
   .auth-card {
@@ -177,5 +185,15 @@ input:focus {
 
   h2 {
     font-size: 21px;
+  }
+}
+
+@media (max-width: 360px) {
+  .auth-card {
+    padding: 24px 16px;
+  }
+
+  h2 {
+    font-size: 19px;
   }
 }
