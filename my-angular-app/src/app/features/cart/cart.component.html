@@ -53,17 +53,8 @@
         <div class="cart-image">
 
           <img
-            *ngIf="item.imageUrl"
-            [src]="item.imageUrl"
+            [src]="getProductImage(item)"
             [alt]="item.name">
-
-          <div
-            *ngIf="!item.imageUrl"
-            class="product-image-placeholder">
-
-            📦
-
-          </div>
 
         </div>
 
