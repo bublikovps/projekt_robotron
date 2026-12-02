@@ -344,7 +344,7 @@
 
   text-decoration: none;
 
-  color: #2563eb;
+  color: var(--accent-color);
 
   font-weight: 600;
 

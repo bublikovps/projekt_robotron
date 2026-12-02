@@ -14,6 +14,7 @@ import {
 
 import { CartService }
 from '../../core/services/cart.service';
+import { ProductImageService } from '../../core/services/product-image.service';
 
 @Component({
   selector: 'app-cart',
@@ -38,6 +39,9 @@ export class CartComponent {
 
   readonly grossTotal =
     this.cartService.totalPrice;
+
+  private readonly productImageService =
+  inject(ProductImageService);
 
   readonly netTotal =
     computed(() =>
@@ -90,4 +94,15 @@ export class CartComponent {
 
   }
 
+  getProductImage(
+    item: any
+  ): string {
+
+    return this.productImageService
+      .getImage(
+        item.imageUrl,
+        item.categoryName
+      );
+
+  }
 }

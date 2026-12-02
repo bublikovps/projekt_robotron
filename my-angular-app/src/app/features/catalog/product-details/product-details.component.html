@@ -51,28 +51,9 @@
       <div class="image-section">
 
         <img
-          *ngIf="product.imageUrl"
-          [src]="product.imageUrl"
+          [src]="getProductImage()"
           [alt]="product.name"
           class="product-image">
-
-        <div
-          *ngIf="!product.imageUrl"
-          class="image-placeholder">
-
-          <div class="placeholder-icon">
-
-            📦
-
-          </div>
-
-          <span>
-
-            Kein Produktbild verfügbar
-
-          </span>
-
-        </div>
 
       </div>
 

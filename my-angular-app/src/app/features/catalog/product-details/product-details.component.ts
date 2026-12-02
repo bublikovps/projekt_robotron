@@ -24,6 +24,7 @@ from '../../../core/services/cart.service';
 
 import { AuthService }
 from '../../../core/services/auth.service';
+import { ProductImageService } from '../../../core/services/product-image.service';
 
 @Component({
   selector: 'app-product-details',
@@ -51,6 +52,7 @@ implements OnInit {
     private catalogService: CatalogService,
     private cartService: CartService,
     private authService: AuthService,
+    private productImageService: ProductImageService,
     private cdr: ChangeDetectorRef
   ) {}
 
@@ -155,6 +157,16 @@ implements OnInit {
          &&
          this.currentRole !==
            'ROLE_DIRECTOR';
+
+  }
+
+  getProductImage(): string {
+
+    return this.productImageService
+      .getImage(
+        this.product?.imageUrl,
+        this.product?.categoryName
+      );
 
   }
 

@@ -36,6 +36,7 @@ from '../../../core/services/cart.service';
 
 import { AuthService }
 from '../../../core/services/auth.service';
+import { ProductImageService } from '../../../core/services/product-image.service';
 
 @Component({
   selector: 'app-catalog',
@@ -68,6 +69,9 @@ implements OnInit {
 
   private readonly cartService =
     inject(CartService);
+
+  private readonly productImageService =
+  inject(ProductImageService);
 
   private readonly authService =
     inject(AuthService);
@@ -227,6 +231,18 @@ implements OnInit {
          &&
          this.currentRole !==
            'ROLE_DIRECTOR';
+
+  }
+
+  getProductImage(
+    product: CatalogProductResponse
+  ): string {
+
+    return this.productImageService
+      .getImage(
+        product.imageUrl,
+        product.categoryName
+      );
 
   }
 

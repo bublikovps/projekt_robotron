@@ -16,10 +16,15 @@
 
   </div>
 
-  <div class="search-toolbar">
+  <div class="search-toolbar ">
 
     <input
       type="text"
+      class="
+        enterprise-search
+        report-search
+      "
+
       placeholder="Bestellnummer suchen..."
       [(ngModel)]="searchTerm"
       (input)="applySearch()">

@@ -58,18 +58,9 @@
       <div class="product-image-container">
 
         <img
-          *ngIf="product.imageUrl"
-          [src]="product.imageUrl"
+          [src]="getProductImage(product)"
           [alt]="product.name"
           class="product-image">
-
-        <div
-          *ngIf="!product.imageUrl"
-          class="product-image-placeholder">
-
-          📦
-
-        </div>
 
       </div>
 
