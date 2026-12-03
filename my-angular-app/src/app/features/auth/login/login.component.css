@@ -2,7 +2,7 @@
   position: relative;
   background-image: 
     linear-gradient(105deg, rgba(15, 23, 42, 0.72) 0%, rgba(15, 23, 42, 0.42) 55%, rgba(15, 23, 42, 0.65) 100%),
-    url('/assets/homepage/showcase-analytics.jpg');
+    url('/assets/homepage/hero-enterprise.jpg');
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -10,10 +10,10 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
-  margin-top: -20px;
   margin-bottom: -80px;
+  
 
-  min-height: max(1000px, calc(100dvh - 70px));
+  min-height: min( 720px, calc(100dvh - 80px));
   display: flex;
   justify-content: flex-start;
   align-items: center;

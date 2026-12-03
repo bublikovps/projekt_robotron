@@ -1,6 +1,9 @@
 <app-navbar></app-navbar>
 
-<main class="container page-content">
+<main
+  class="container"
+  [class.public-page]="isPublicPage"
+  [class.workspace-page]="!isPublicPage">
 
   <router-outlet></router-outlet>
 
