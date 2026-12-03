@@ -10,10 +10,10 @@
   width: 100vw;
   margin-left: calc(50% - 50vw);
   margin-right: calc(50% - 50vw);
-  margin-top: -20px;
   margin-bottom: -80px;
+  
 
-  min-height: max(1000px, calc(100dvh - 70px));
+  min-height: min( 720px, calc(100dvh - 80px));
   display: flex;
   justify-content: flex-start;
   align-items: center;
