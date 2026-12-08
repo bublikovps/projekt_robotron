@@ -23,6 +23,12 @@ public class Employee {
     )
     private Department department;
 
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(
+            name = "user_id"
+    )
+    private User user;
+
     @Column(
             name = "employee_number",
             nullable = false,
@@ -62,6 +68,12 @@ public class Employee {
     @Column(nullable = false)
     private boolean active = true;
 
+    @Column(
+            name = "account_created",
+            nullable = false
+    )
+    private boolean accountCreated = false;
+
     @CreationTimestamp
     @Column(
             name = "created_at",
@@ -92,6 +104,16 @@ public class Employee {
             Department department) {
 
         this.department = department;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(
+            User user
+    ) {
+        this.user = user;
     }
 
     public String getEmployeeNumber() {
@@ -182,6 +204,17 @@ public class Employee {
             boolean active) {
 
         this.active = active;
+    }
+
+    public boolean isAccountCreated() {
+        return accountCreated;
+    }
+
+    public void setAccountCreated(
+            boolean accountCreated
+    ) {
+        this.accountCreated =
+                accountCreated;
     }
 
     public LocalDateTime getCreatedAt() {

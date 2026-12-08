@@ -3,7 +3,6 @@ package com.robotron.server.service;
 import com.robotron.server.repository.UserRepository;
 import com.robotron.server.repository.OrderRepository;
 import com.robotron.server.repository.RoleRepository;
-import com.robotron.server.dto.admin.EmployeeCreateRequest;
 import com.robotron.server.dto.user.UserResponse;
 import com.robotron.server.exception.NotFoundException;
 import com.robotron.server.exception.BusinessException;
@@ -11,7 +10,6 @@ import com.robotron.server.model.User;
 import com.robotron.server.mapper.UserMapper;
 import com.robotron.server.model.Role;
 
-import java.security.SecureRandom;
 import java.time.LocalDateTime;
 
 import com.robotron.server.security.permissions.SecurityRoles;
@@ -19,7 +17,6 @@ import com.robotron.server.security.permissions.SecurityRoles;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -34,146 +31,22 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final OrderRepository orderRepository;
-    private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
 
-    private static final String PASSWORD_ALLOW_BASE =
-            "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@$!%*?&";
-
-    private static final SecureRandom random =
-            new SecureRandom();
 
     public UserService(
             UserRepository userRepository,
             RoleRepository roleRepository,
             OrderRepository orderRepository,
-            PasswordEncoder passwordEncoder,
             EmailService emailService) {
 
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.orderRepository = orderRepository;
-        this.passwordEncoder = passwordEncoder;
         this.emailService = emailService;
     }
 
-    public void createEmployee(
-            EmployeeCreateRequest request) {
-
-        if (
-                SecurityRoles.ADMIN.equals(
-                        request.getRole()
-                )
-                        || SecurityRoles.DIRECTOR.equals(
-                        request.getRole()
-                )
-        ) {
-
-            throw new BusinessException(
-                    "Sie haben keine Berechtigung, administrative Systemrollen zu erstellen!"
-            );
-        }
-
-        if (
-                userRepository
-                        .findByLogin(
-                                request.getLogin()
-                        )
-                        .isPresent()
-        ) {
-
-            throw new BusinessException(
-                    "Benutzername ist bereits vergeben!"
-            );
-        }
-
-        if (
-                userRepository
-                        .findByEmail(
-                                request.getEmail()
-                        )
-                        .isPresent()
-        ) {
-
-            throw new BusinessException(
-                    "E-Mail-Adresse wird bereits verwendet!"
-            );
-        }
-
-        Role targetRole =
-                roleRepository
-                        .findByName(
-                                request.getRole()
-                        )
-                        .orElseThrow(
-                                () ->
-                                        new NotFoundException(
-                                                "Rolle "
-                                                        + request.getRole()
-                                                        + " nicht gefunden!"
-                                        )
-                        );
-
-        String temporaryPassword =
-                generateRandomPassword(
-                        12
-                );
-
-        User employee =
-                new User();
-
-        employee.setLogin(
-                request.getLogin()
-                        .trim()
-        );
-
-        employee.setEmail(
-                request.getEmail()
-                        .trim()
-                        .toLowerCase()
-        );
-
-        employee.setPasswordHash(
-                passwordEncoder.encode(
-                        temporaryPassword
-                )
-        );
-
-        employee.setRoles(
-                new java.util.HashSet<>(
-                        java.util.List.of(
-                                targetRole
-                        )
-                )
-        );
-
-        employee.setPasswordChangeRequired(
-                true
-        );
-
-        userRepository.save(
-                employee
-        );
-
-        try {
-
-            emailService.sendPasswordResetEmail(
-                    employee.getEmail(),
-                    "Willkommen im Team! Benutzername: "
-                            + employee.getLogin()
-                            + " | Temporäres Passwort: "
-                            + temporaryPassword
-            );
-
-        } catch (Exception e) {
-
-            throw new RuntimeException(
-                    "Fehler beim Versand der Zugangsdaten.",
-                    e
-            );
-        }
-    }
-
+    
     public List<UserResponse> getAllUsers() {
 
         List<User> rawUsers =
@@ -557,29 +430,5 @@ public class UserService {
         );
     }
 
-    private String generateRandomPassword(
-            int length
-    ) {
-
-        StringBuilder sb =
-                new StringBuilder(
-                        length
-                );
-
-        for (int i = 0; i < length; i++) {
-
-            int randomIndex =
-                    random.nextInt(
-                            PASSWORD_ALLOW_BASE.length()
-                    );
-
-            sb.append(
-                    PASSWORD_ALLOW_BASE.charAt(
-                            randomIndex
-                    )
-            );
-        }
-
-        return sb.toString();
-    }
+ 
 }

@@ -136,6 +136,22 @@ Employee
 ↓
 License Assignment
 
+Employee
+↓
+User Account
+
+Employee
+↓
+Employment Contract
+
+Employee
+↓
+Device Assignment
+
+Employee
+↓
+License Assignment
+
 ---
 
 ## Employment Contract
@@ -374,3 +390,32 @@ Software License
 License Assignment
 ↓
 Employee
+
+
+# Enterprise Employee Lifecycle
+
+Employee Creation
+↓
+User Account Creation
+↓
+Temporary Password Generation
+↓
+First Login
+↓
+Mandatory Password Change
+↓
+Contract Assignment
+↓
+Device Assignment
+↓
+License Assignment
+↓
+Employee Operations
+↓
+Termination
+↓
+Account Deactivation
+↓
+Asset Return
+↓
+License Revocation

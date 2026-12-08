@@ -26,6 +26,15 @@ from '../models/employee-create-request.model';
 import { DepartmentResponse }
 from '../../departments/models/department-response.model';
 
+import { EmployeeAccountService } from '../services/employee-account.service';
+
+import { CreateEmployeeAccountRequest }
+from '../models/create-employee-account-request.model';
+
+import {
+  EmployeeDetailsResponse
+} from '../models/employee-details-response.model';
+
 @Component({
   selector: 'app-employees',
   standalone: true,
@@ -55,6 +64,10 @@ implements OnInit {
 
   exportMenuOpen = false;
 
+  showProfileDialog = false;
+
+  employeeDetails: EmployeeDetailsResponse | null = null;
+
   sortColumn = 'employeeNumber';
 
   sortDirection:
@@ -72,6 +85,20 @@ implements OnInit {
   isEditMode = false;
 
   showDialog = false;
+
+  showAccountDialog = false;
+
+  selectedEmployee:
+    EmployeeResponse | null = null;
+
+  accountForm:
+    CreateEmployeeAccountRequest = {
+
+      login: '',
+
+      role: 'ROLE_MANAGER'
+
+    };
 
   editingEmployeeId:
     number | null = null;
@@ -107,6 +134,9 @@ implements OnInit {
 
     private exportService:
       ExportService,
+
+    private employeeAccountService:
+        EmployeeAccountService,
 
     private cdr:
       ChangeDetectorRef
@@ -684,6 +714,128 @@ exportAs(
       hireDate: ''
 
     };
+  }
+
+  openCreateAccountDialog(
+    employee: EmployeeResponse
+  ): void {
+
+    this.selectedEmployee =
+      employee;
+
+    this.accountForm = {
+
+      login:
+        employee.email
+          .split('@')[0],
+
+      role: 'ROLE_MANAGER'
+
+    };
+
+    this.showAccountDialog =
+      true;
+
+    this.closeMenu();
+
+  }
+
+  closeAccountDialog(): void {
+
+    this.showAccountDialog =
+      false;
+
+    this.selectedEmployee =
+      null;
+
+  }
+
+  createAccount(): void {
+
+    if (
+      !this.selectedEmployee
+    ) {
+
+      return;
+
+    }
+
+    this.employeeAccountService
+      .createAccount(
+
+        this.selectedEmployee.id,
+
+        this.accountForm
+
+      )
+      .subscribe({
+
+        next: res => {
+
+          this.successMessage =
+            res.message;
+
+          this.closeAccountDialog();
+
+          this.loadEmployees();
+
+        },
+
+        error: err => {
+
+          this.errorMessage =
+            err.error?.message ??
+            'Fehler beim Erstellen des Benutzerkontos.';
+
+        }
+
+      });
+
+  }
+
+  viewProfile(
+    employee: EmployeeResponse
+  ): void {
+
+    this.openMenuId = null;
+
+    this.employeeDetails = null;
+
+    this.showProfileDialog = false;
+
+    this.employeeService
+      .getEmployeeDetails(employee.id)
+      .subscribe({
+
+        next: data => {
+
+          this.employeeDetails = data;
+
+          this.showProfileDialog = true;
+
+          this.cdr.detectChanges();
+
+        },
+
+        error: () => {
+
+          this.errorMessage =
+            'Employee Profile konnte nicht geladen werden.';
+
+        }
+
+      });
+
+  }
+
+  closeProfileDialog(): void {
+
+    this.showProfileDialog =
+      false;
+
+    this.employeeDetails =
+      null;
+
   }
 
 }

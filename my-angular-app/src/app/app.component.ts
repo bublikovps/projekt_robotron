@@ -73,6 +73,7 @@ implements OnInit {
           '/login',
           '/register',
           '/forgot-password',
+          '/change-password',
           '/reset-password',
           '/cart'
 

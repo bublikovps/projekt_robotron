@@ -1,6 +1,5 @@
 package com.robotron.server.service;
 
-import com.robotron.server.dto.admin.EmployeeCreateRequest;
 import com.robotron.server.exception.BusinessException;
 import com.robotron.server.model.Role;
 import com.robotron.server.model.User;
@@ -16,8 +15,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import org.springframework.security.crypto.password.PasswordEncoder;
-
 import java.time.LocalDateTime;
 import java.util.HashSet;
 import java.util.List;
@@ -25,6 +22,7 @@ import java.util.Optional;
 import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
@@ -38,9 +36,6 @@ class UserServiceTest {
 
     @Mock
     private OrderRepository orderRepository;
-
-    @Mock
-    private PasswordEncoder passwordEncoder;
 
     @Mock
     private EmailService emailService;
@@ -261,36 +256,6 @@ class UserServiceTest {
                 () -> userService.deleteUser(
                         1L,
                         true
-                )
-
-        );
-
-    }
-
-    @Test
-    void shouldRejectCreatingAdminRoleEmployee() {
-
-        EmployeeCreateRequest request =
-                new EmployeeCreateRequest();
-
-        request.setLogin(
-                "admin-test"
-        );
-
-        request.setEmail(
-                "admin@test.de"
-        );
-
-        request.setRole(
-                SecurityRoles.ADMIN
-        );
-
-        assertThrows(
-
-                BusinessException.class,
-
-                () -> userService.createEmployee(
-                        request
                 )
 
         );

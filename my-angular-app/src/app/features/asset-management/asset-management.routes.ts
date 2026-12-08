@@ -15,8 +15,8 @@ from './contracts/contracts.routes';
 import { DEVICES_ROUTES }
 from './devices/devices.routes';
 
-import { roleGuard }
-from '../../core/guards/role.guard';
+import { permissionGuard }
+from '../../core/guards/permission.guard';
 
 import { passwordChangeGuard }
 from '../../core/guards/password-change.guard';
@@ -33,13 +33,12 @@ export const ASSET_MANAGEMENT_ROUTES: Routes = [
 
     canActivate: [
       passwordChangeGuard,
-      roleGuard
+      permissionGuard
     ],
 
     data: {
-      expectedRoles: [
-        'ROLE_ADMIN',
-        'ROLE_DIRECTOR'
+      requiredPermissions: [
+        'EMPLOYEE_READ'
       ]
     }
   },
@@ -51,13 +50,12 @@ export const ASSET_MANAGEMENT_ROUTES: Routes = [
 
     canActivate: [
       passwordChangeGuard,
-      roleGuard
+      permissionGuard
     ],
 
     data: {
-      expectedRoles: [
-        'ROLE_ADMIN',
-        'ROLE_DIRECTOR'
+      requiredPermissions: [
+        'REPORTS_READ'
       ]
     }
   },

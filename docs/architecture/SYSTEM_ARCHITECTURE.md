@@ -16,7 +16,9 @@ Robotron is a unified enterprise platform for:
 
 \- Asset Management
 
-\- Employee Management
+\- Identity & Access Management
+
+\- Employee Lifecycle Management
 
 \- Software License Management
 
@@ -363,8 +365,59 @@ Modules:
 \- System Settings
 
 
+Responsibilities:
+
+- User Accounts
+- Authentication
+- Authorization
+- Roles
+- Permissions
+- Password Policies
+- Account Locking
+- Account Recovery
+- First Login Password Change
+
+Purpose:
+
+Identity and Access Management (IAM)
+
+The Admin Domain is not responsible for employee contracts,
+departments or asset assignments.
+
+
 
 \---
+
+## HR DOMAIN
+
+Employee lifecycle management.
+
+Modules:
+
+- Employees
+- Employment Contracts
+- Organizational Structure
+
+Core Entities:
+
+- Employee
+- Department
+- EmploymentContract
+
+Responsibilities:
+
+- Hiring
+- Employee Master Data
+- Department Assignment
+- Contract Management
+- Termination Process
+
+Purpose:
+
+Maintain employee information.
+
+Employee records are linked to user accounts
+through Identity Management.
 
 
 
@@ -398,21 +451,46 @@ Modules:
 
 Roles:
 
+ROLE_CUSTOMER
 
+External B2B customer.
 
-ROLE\_CUSTOMER
+No employee record required.
 
+---
 
+ROLE_MANAGER
 
-ROLE\_MANAGER
+Internal employee.
 
+Can manage operational processes.
 
+Requires employee record.
 
-ROLE\_ADMIN
+---
 
+ROLE_ADMIN
 
+Identity and platform administrator.
 
-ROLE\_DIRECTOR
+Manages:
+
+- User Accounts
+- Passwords
+- Roles
+- Permissions
+
+Requires employee record.
+
+---
+
+ROLE_DIRECTOR
+
+Executive role.
+
+Full business reporting access.
+
+Requires employee record.
 
 
 
@@ -532,35 +610,50 @@ LicenseAssignment
 
 
 
-\# User Architecture
+# Identity & Employee Architecture
 
-
-
-Employee
-
-↓
+The platform distinguishes between identities and employees.
 
 User
+represents a technical account.
 
-↓
-
-Roles
-
-↓
-
-Permissions
-
-
+Employee
+represents a company worker.
 
 Relationship:
 
+Employee
+↓
+User
+↓
+Roles
+↓
+Permissions
 
+Rules:
 
 Employee 1 → 0..1 User
 
+A User may exist without an Employee.
 
+Examples:
 
-A User must belong to exactly one Employee.
+Customer
+→ User only
+
+Manager
+→ Employee + User
+
+Administrator
+→ Employee + User
+
+Director
+→ Employee + User
+
+The employee record is the master entity for all internal workers.
+
+The user account represents authentication and authorization only.
+
 
 
 

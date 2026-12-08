@@ -12,10 +12,10 @@ public class RoleChangeRequest {
             Neue Benutzerrolle.
 
             Unterstützte Rollen:
-            ROLE_CUSTOMER  - Standardkunde
-            ROLE_MANAGER   - Lagerverwaltung
-            ROLE_ADMIN     - Benutzerverwaltung
-            ROLE_DIRECTOR  - Vollzugriff auf das System
+            ROLE_CUSTOMER  - Customer Account
+            ROLE_MANAGER   - Department Manager
+            ROLE_ADMIN     - Identity and Access Administrator
+            ROLE_DIRECTOR  - Executive Director
             """,
         example = "ROLE_MANAGER",
         requiredMode = Schema.RequiredMode.REQUIRED

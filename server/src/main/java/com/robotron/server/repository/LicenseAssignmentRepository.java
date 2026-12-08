@@ -1,5 +1,6 @@
 package com.robotron.server.repository;
 
+import com.robotron.server.model.Employee;
 import com.robotron.server.model.LicenseAssignment;
 import com.robotron.server.model.SoftwareLicense;
 import com.robotron.server.model.enums.LicenseAssignmentStatus;
@@ -19,4 +20,9 @@ public interface LicenseAssignmentRepository
     long countByLicenseAndStatus(
             SoftwareLicense license,
             LicenseAssignmentStatus status);
+
+    boolean existsByEmployeeAndStatus(
+        Employee employee,
+        LicenseAssignmentStatus status);
+
 }

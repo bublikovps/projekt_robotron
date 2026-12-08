@@ -1,15 +1,14 @@
 import { Routes } from '@angular/router';
 
-
-
 import { CATEGORIES_ROUTES } from './categories/categories.routes';
 import { PRODUCTS_ROUTES } from './products/products.routes';
 import { REPORTS_ROUTES } from './reports/reports.routes';
+import { ORDERS_ROUTES } from './orders/orders.routes';
 
-import { roleGuard } from '../../core/guards/role.guard';
+import { permissionGuard } from '../../core/guards/permission.guard';
 import { passwordChangeGuard } from '../../core/guards/password-change.guard';
+
 import { BusinessManagementComponent } from './business-management/business-management.component';
-import { ORDERS_ROUTES }from './orders/orders.routes';
 
 export const BUSINESS_MANAGEMENT_ROUTES: Routes = [
 
@@ -20,13 +19,12 @@ export const BUSINESS_MANAGEMENT_ROUTES: Routes = [
 
     canActivate: [
       passwordChangeGuard,
-      roleGuard
+      permissionGuard
     ],
 
     data: {
-      expectedRoles: [
-        'ROLE_MANAGER',
-        'ROLE_DIRECTOR'
+      requiredPermissions: [
+        'PRODUCT_READ'
       ]
     }
   },

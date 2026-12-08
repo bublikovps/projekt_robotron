@@ -1,6 +1,7 @@
 package com.robotron.server.controller;
 
 import com.robotron.server.dto.employee.EmployeeCreateRequest;
+import com.robotron.server.dto.employee.EmployeeDetailsResponse;
 import com.robotron.server.dto.employee.EmployeeResponse;
 import com.robotron.server.dto.employee.EmployeeUpdateRequest;
 import com.robotron.server.service.EmployeeService;
@@ -36,6 +37,27 @@ public class EmployeeController {
         return employeeService.getAllEmployees();
     }
 
+    @GetMapping("/pending-accounts/count")
+    @Operation(summary = "Anzahl Mitarbeiter ohne Benutzerkonto")
+    public Map<String, Long> getPendingAccountCount() {
+
+        return Map.of(
+                "count",
+                employeeService.countEmployeesWithoutAccount()
+        );
+    }
+
+    @GetMapping("/{id}")
+    @Operation(
+            summary = "Employee Details"
+    )
+    public EmployeeDetailsResponse getEmployeeDetails(
+            @PathVariable Long id
+    ) {
+
+        return employeeService.getEmployeeDetails(id);
+    }
+
     @PostMapping
     @Operation(summary = "Mitarbeiter erstellen")
     public ResponseEntity<?> createEmployee(
@@ -44,8 +66,8 @@ public class EmployeeController {
             EmployeeCreateRequest request) {
 
         return ResponseEntity.ok(
-                employeeService.createEmployee(
-                        request));
+                employeeService.createEmployee(request)
+        );
     }
 
     @PutMapping("/{id}")
@@ -59,7 +81,9 @@ public class EmployeeController {
         return ResponseEntity.ok(
                 employeeService.updateEmployee(
                         id,
-                        request));
+                        request
+                )
+        );
     }
 
     @DeleteMapping("/{id}")

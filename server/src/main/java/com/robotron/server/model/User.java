@@ -94,6 +94,11 @@ public class User {
     private Set<Role> roles =
             new HashSet<>();
 
+    @OneToOne(
+            mappedBy = "user"
+    )
+    private Employee employee;
+
     public User() {
     }
 
@@ -258,5 +263,15 @@ public class User {
             Set<Role> roles
     ) {
         this.roles = roles;
+    }
+
+    public Employee getEmployee() {
+        return employee;
+    }
+
+    public void setEmployee(
+            Employee employee
+    ) {
+        this.employee = employee;
     }
 }

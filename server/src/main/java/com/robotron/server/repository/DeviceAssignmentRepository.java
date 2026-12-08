@@ -23,4 +23,8 @@ public interface DeviceAssignmentRepository
     boolean existsByDeviceAndStatus(
             Device device,
             DeviceAssignmentStatus status);
+
+    boolean existsByEmployeeAndStatus(
+        Employee employee,
+        DeviceAssignmentStatus status);
 }

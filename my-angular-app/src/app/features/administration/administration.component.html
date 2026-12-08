@@ -1,512 +1,249 @@
-<div class="admin-workspace page-content">
-
+<div class="enterprise-page admin-workspace">
   <div class="workspace-header">
-
-    <h1>
-      Administration
-    </h1>
-
-    <p>
-      Benutzer-, Kunden- und Mitarbeiterverwaltung.
-    </p>
-
+    <h1>Identity & Access Management</h1>
+    <p>User Accounts, Customer Identities, Roles and Access Control.</p>
   </div>
 
+  @if (pendingAccountsCount > 0) {
+    <div class="enterprise-table-card pending-banner">
+      <div class="report-toolbar">
+        <div>
+          <strong>⚠ {{ pendingAccountsCount }} Mitarbeiter ohne Benutzerkonto</strong>
+          <div class="table-info">Neue Mitarbeiter warten auf die Kontoerstellung durch IAM.</div>
+        </div>
+        <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="showPendingAccounts()">Anzeigen</button>
+      </div>
+    </div>
+  }
+
   <div class="workspace-tabs">
-
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'users'"
-      (click)="selectArea('users')">
-
-      Benutzer
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'customers'"
-      (click)="selectArea('customers')">
-
-      Kunden
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'employees'"
-      (click)="selectArea('employees')">
-
-      Mitarbeiter
-
-    </button>
-
+    <button type="button" class="workspace-tab" [class.active]="selectedArea === 'users'" (click)="selectArea('users')">Benutzer</button>
+    <button type="button" class="workspace-tab" [class.active]="selectedArea === 'customers'" (click)="selectArea('customers')">Kunden</button>
+    <button type="button" class="workspace-tab" [class.active]="selectedArea === 'roles'" (click)="selectArea('roles')">Rollen</button>
+    <button type="button" class="workspace-tab" [class.active]="selectedArea === 'permissions'" (click)="selectArea('permissions')">Berechtigungen</button>
   </div>
 
   <div class="report-toolbar">
-
     <input
       type="text"
-      class="
-        enterprise-search
-        report-search
-      "
+      class="enterprise-search report-search"
       placeholder="Suchen..."
       [(ngModel)]="searchTerm"
       (input)="filterUsers()">
-
-    @if (selectedArea === 'employees') {
-
-      <div
-        class="enterprise-toolbar-right">
-
-        <button
-          class="
-            enterprise-btn
-            enterprise-btn-primary
-          "
-          (click)="openCreateEmployeeDialog()">
-
-          + Mitarbeiter
-
-        </button>
-
-      </div>
-
-    }
-
   </div>
-
-  @if (showCreateEmployeeDialog) {
-
-    <div
-      class="
-        enterprise-dialog-overlay
-      "
-      (click)="closeCreateEmployeeDialog()">
-
-      <div
-        class="
-          enterprise-dialog
-        "
-        (click)="$event.stopPropagation()">
-
-        <h2>
-
-          Neuer Mitarbeiter
-
-        </h2>
-
-        <form
-          class="
-            enterprise-form-grid
-          ">
-
-          <div class="form-field">
-
-            <label>
-
-              Login
-
-            </label>
-
-            <input
-              type="text"
-              [(ngModel)]="
-                newEmployee.login
-              "
-              name="employeeLogin">
-
-          </div>
-
-          <div class="form-field">
-
-            <label>
-
-              E-Mail
-
-            </label>
-
-            <input
-              type="email"
-              [(ngModel)]="
-                newEmployee.email
-              "
-              name="employeeEmail">
-
-          </div>
-
-          <div class="form-field">
-
-            <label>
-
-              Rolle
-
-            </label>
-
-            <select
-              [(ngModel)]="
-                newEmployee.role
-              "
-              name="employeeRole">
-
-              <option
-                value="ROLE_MANAGER">
-
-                Manager
-
-              </option>
-
-            </select>
-
-          </div>
-
-        </form>
-
-        <div
-          class="
-            enterprise-dialog-footer
-          ">
-
-          <button
-            type="button"
-            class="
-              enterprise-btn
-              enterprise-btn-secondary
-            "
-            (click)="closeCreateEmployeeDialog()">
-
-            Abbrechen
-
-          </button>
-
-          <button
-            type="button"
-            class="
-              enterprise-btn
-              enterprise-btn-primary
-            "
-            (click)="onCreateEmployee()">
-
-            Mitarbeiter erstellen
-
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  }
 
   @if (errorMessage) {
-
-    <div class="alert error-msg">
-
-      {{ errorMessage }}
-
-    </div>
-
+    <div class="error-message">{{ errorMessage }}</div>
   }
-
   @if (successMessage) {
-
-    <div class="alert success-msg">
-
-      {{ successMessage }}
-
-    </div>
-
+    <div class="success-message">{{ successMessage }}</div>
   }
 
-  <div class="table-card">
-
-    <table class="enterprise-table">
-
-      <thead>
-
-        @if (selectedArea === 'customers') {
-
+  @if (selectedArea === 'roles') {
+    <div class="enterprise-table-card">
+      <table class="enterprise-table">
+        <thead>
           <tr>
-
-            <th>ID</th>
-            <th>Login</th>
-            <th>Firma</th>
-            <th>USt-ID</th>
-            <th>Kontostand</th>
-            <th>Status</th>
-            <th>Aktionen</th>
-
+            <th>Role</th>
+            <th>Description</th>
+            <th>Permissions</th>
           </tr>
-
-        } @else {
-
-          <tr>
-
-            <th>ID</th>
-            <th>Login</th>
-            <th>E-Mail</th>
-            <th>Rolle</th>
-            <th>Status</th>
-            <th>Registriert</th>
-            <th>Aktionen</th>
-
-          </tr>
-
-        }
-
-      </thead>
-
-      <tbody>
-
-        @for (
-          user of filteredUsers;
-          track user.id
-        ) {
-
-          @if (
-            selectedArea === 'customers'
-          ) {
-
+        </thead>
+        <tbody>
+          @for (role of roles; track role.id) {
             <tr>
-
-              <td>
-                {{ user.id }}
-              </td>
-
-              <td>
-                {{ user.login }}
-              </td>
-
-              <td>
-                {{ user.companyName || '-' }}
-              </td>
-
-              <td>
-                {{ user.ustIdnr || '-' }}
-              </td>
-
-              <td>
-                {{ user.accountBalance }} €
-              </td>
-
-              <td>
-
-                <span
-                  class="enterprise-badge"
-                  [class.enterprise-badge-success]="user.active">
-
-                  {{ getStatusLabel(user) }}
-
-                </span>
-
-              </td>
-
-              <td>
-
-                <div class="enterprise-actions">
-
-                  @if (!user.anonymized) {
-
-                    @if (user.active) {
-
-                      <button
-                        class="
-                          enterprise-btn
-                          enterprise-btn-secondary
-                        "
-                        (click)="onBlockUser(user.id)">
-
-                        Sperren
-
-                      </button>
-
-                    } @else {
-
-                      <button
-                        class="
-                          enterprise-btn
-                          enterprise-btn-secondary
-                        "
-                        (click)="onUnblockUser(user.id)">
-
-                        Entsperren
-
-                      </button>
-
-                    }
-
-                  }
-
-                  @if (
-                    canAnonymize(user)
-                  ) {
-
-                    <button
-                      class="
-                        enterprise-btn
-                        enterprise-btn-warning
-                      "
-                      (click)="onAnonymizeUser(user.id)">
-
-                      DSGVO
-
-                    </button>
-
-                  }
-
-                  @if (
-                    isDirector()
-                    &&
-                    canDelete(user)
-                  ) {
-
-                    <button
-                      class="
-                        enterprise-btn
-                        enterprise-btn-danger
-                      "
-                      (click)="onDeleteUser(user.id)">
-
-                      Löschen
-
-                    </button>
-
-                  }
-
-                </div>
-
-              </td>
-
+              <td><strong>{{ getRoleLabel(role.name) }}</strong></td>
+              <td>{{ role.description }}</td>
+              <td>{{ role.permissionsCount }}</td>
             </tr>
-
-          } @else {
-
-            <tr>
-
-              <td>
-                {{ user.id }}
-              </td>
-
-              <td>
-                {{ user.login }}
-              </td>
-
-              <td>
-                {{ user.email }}
-              </td>
-
-              <td>
-
-                <button
-                  class="
-                    enterprise-btn
-                    enterprise-btn-secondary
-                  "
-                  (click)="
-                    onChangeRole(
-                      user.id,
-                      user.role
-                    )
-                  ">
-
-                  {{ getRoleLabel(user.role) }}
-
-                </button>
-
-              </td>
-
-              <td>
-
-                <span
-                  class="enterprise-badge"
-                  [class.enterprise-badge-success]="user.active">
-
-                  {{ getStatusLabel(user) }}
-
-                </span>
-
-              </td>
-
-              <td>
-
-                {{
-                  user.createdAt
-                  | date:'dd.MM.yyyy'
-                }}
-
-              </td>
-
-              <td>
-
-                <div class="enterprise-actions">
-
-                  @if (!user.anonymized) {
-
-                    @if (user.active) {
-
-                      <button
-                        class="
-                          enterprise-btn
-                          enterprise-btn-secondary
-                        "
-                        (click)="onBlockUser(user.id)">
-
-                        Sperren
-
-                      </button>
-
-                    } @else {
-
-                      <button
-                        class="
-                          enterprise-btn
-                          enterprise-btn-secondary
-                        "
-                        (click)="onUnblockUser(user.id)">
-
-                        Entsperren
-
-                      </button>
-
-                    }
-
-                  }
-
-                  @if (
-                    isDirector()
-                    &&
-                    canDelete(user)
-                  ) {
-
-                    <button
-                      class="
-                        enterprise-btn
-                        enterprise-btn-danger
-                      "
-                      (click)="onDeleteUser(user.id)">
-
-                      Löschen
-
-                    </button>
-
-                  }
-
-                </div>
-
-              </td>
-
-            </tr>
-
           }
+        </tbody>
+      </table>
+    </div>
+  }
 
-        }
+  @if (selectedArea === 'permissions') {
+    <div class="enterprise-table-card">
+      <table class="enterprise-table">
+        <thead>
+          <tr>
+            <th>Permission</th>
+            <th>Description</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (permission of permissions; track permission.id) {
+            <tr>
+              <td><strong>{{ permission.name }}</strong></td>
+              <td>{{ permission.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
 
-      </tbody>
+  @if (selectedArea === 'users' || selectedArea === 'customers') {
+    <div class="enterprise-table-card">
+      <table class="enterprise-table">
+        <thead>
+          @if (selectedArea === 'customers') {
+            <tr>
+              <th class="col-hide-md">ID</th>
+              <th>Login</th>
+              <th>E-Mail</th>
+              <th class="col-hide-lg">Kundentyp</th>
+              <th>Firma</th>
+              <th class="col-hide-lg">USt-IdNr</th>
+              <th class="col-hide-md">Kontostand</th>
+              <th>Status</th>
+              <th class="actions-cell">Actions</th>
+            </tr>
+          } @else {
+            <tr>
+              <th class="col-hide-md">ID</th>
+              <th>Login</th>
+              <th>E-Mail</th>
+              <th>Rolle</th>
+              <th class="col-hide-lg">Abteilung</th>
+              <th class="col-hide-lg">Personal-Nr.</th>
+              <th class="col-hide-md">Passwort</th>
+              <th>Status</th>
+              <th class="col-hide-lg">Erstellt am</th>
+              <th class="actions-cell">Actions</th>
+            </tr>
+          }
+        </thead>
 
-    </table>
+        <tbody>
+          @for (user of filteredUsers; track user.id) {
+            @if (selectedArea === 'customers') {
+              <tr>
+                <td class="col-hide-md">{{ user.id }}</td>
+                <td><strong>{{ user.login }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td class="col-hide-lg">{{ user.customerType || '-' }}</td>
+                <td>{{ user.companyName || '-' }}</td>
+                <td class="col-hide-lg">{{ user.ustIdnr || '-' }}</td>
+                <td class="col-hide-md">{{ user.accountBalance }} €</td>
+                <td>
+                  <span class="enterprise-badge" [class.enterprise-badge-success]="user.active">
+                    {{ getStatusLabel(user) }}
+                  </span>
+                </td>
+                <td class="actions-cell">
+                  <div class="enterprise-actions">
+                    <button
+                      type="button"
+                      class="enterprise-btn enterprise-btn-secondary enterprise-actions-button"
+                      (click)="toggleMenu(user.id)">
+                      ⋮
+                    </button>
 
-  </div>
+                    @if (openMenuId === user.id) {
+                      <div class="enterprise-actions-menu">
+                        @if (!user.anonymized) {
+                          @if (user.active) {
+                            <button type="button" (click)="onBlockUser(user.id)">Sperren</button>
+                          } @else {
+                            <button type="button" (click)="onUnblockUser(user.id)">Entsperren</button>
+                          }
+                        }
+                        @if (canAnonymize(user)) {
+                          <button type="button" class="menu-warning" (click)="onAnonymizeUser(user.id)">DSGVO</button>
+                        }
+                        @if (isDirector() && canDelete(user)) {
+                          <button type="button" class="menu-danger" (click)="onDeleteUser(user.id)">Löschen</button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            } @else {
+              <tr>
+                <td class="col-hide-md">{{ user.id }}</td>
+                <td><strong>{{ user.login }}</strong></td>
+                <td>{{ user.email }}</td>
+                <td><span class="enterprise-badge">{{ getRoleLabel(user.role) }}</span></td>
+                <td class="col-hide-lg">{{ user.departmentName || '-' }}</td>
+                <td class="col-hide-lg">{{ user.employeeNumber || '-' }}</td>
+                <td class="col-hide-md">
+                  <span class="enterprise-badge" [class.enterprise-badge-warning]="user.passwordChangeRequired">
+                    {{ getPasswordStatus(user) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="enterprise-badge" [class.enterprise-badge-success]="user.active">
+                    {{ getStatusLabel(user) }}
+                  </span>
+                </td>
+                <td class="col-hide-lg">{{ user.createdAt | date:'dd.MM.yyyy' }}</td>
+                <td class="actions-cell">
+                  <div class="enterprise-actions">
+                    <button
+                      type="button"
+                      class="enterprise-btn enterprise-btn-secondary enterprise-actions-button"
+                      (click)="toggleMenu(user.id)">
+                      ⋮
+                    </button>
 
+                    @if (openMenuId === user.id) {
+                      <div class="enterprise-actions-menu">
+                        @if (user.employeeId) {
+                          <button type="button" (click)="viewUserDetails(user)">Details</button>
+                        }
+                        @if (!user.anonymized) {
+                          @if (user.active) {
+                            <button type="button" (click)="onBlockUser(user.id)">Sperren</button>
+                          } @else {
+                            <button type="button" (click)="onUnblockUser(user.id)">Entsperren</button>
+                          }
+                        }
+                        @if (isDirector() && canDelete(user)) {
+                          <button type="button" class="menu-danger" (click)="onDeleteUser(user.id)">Löschen</button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (showUserDetailsDialog && selectedUserDetails) {
+    <div class="enterprise-dialog-overlay">
+      <div class="enterprise-dialog user-details-dialog">
+        <div class="dialog-header">
+          <h2>User Details</h2>
+          <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeUserDetails()">Schließen</button>
+        </div>
+
+        <div class="enterprise-form-grid">
+          <div class="enterprise-table-card detail-box">
+            <h3>Employee Information</h3>
+            <p><strong>Employee No:</strong> {{ selectedUserDetails.employeeNumber }}</p>
+            <p><strong>Name:</strong> {{ selectedUserDetails.firstName }} {{ selectedUserDetails.lastName }}</p>
+            <p><strong>Department:</strong> {{ selectedUserDetails.department }}</p>
+            <p><strong>Position:</strong> {{ selectedUserDetails.position }}</p>
+            <p><strong>Email:</strong> {{ selectedUserDetails.email }}</p>
+          </div>
+
+          @if (selectedUserDetails.account) {
+            <div class="enterprise-table-card detail-box">
+              <h3>Account Information</h3>
+              <p><strong>Login:</strong> {{ selectedUserDetails.account.login }}</p>
+              <p><strong>Role:</strong> {{ selectedUserDetails.account.role }}</p>
+              <p><strong>Status:</strong> {{ selectedUserDetails.account.active ? 'Active' : 'Blocked' }}</p>
+              <p><strong>Password:</strong> {{ selectedUserDetails.account.passwordChangeRequired ? 'Change Required' : 'OK' }}</p>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+  }
 </div>
