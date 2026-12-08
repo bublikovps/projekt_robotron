@@ -4,6 +4,7 @@ import com.robotron.server.model.EmploymentContract;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface EmploymentContractRepository
         extends JpaRepository<EmploymentContract, Long> {
@@ -12,4 +13,8 @@ public interface EmploymentContractRepository
 
     boolean existsByContractNumberIgnoreCase(
             String contractNumber);
+
+    Optional<EmploymentContract> findByEmployeeIdAndActiveTrue(
+                Long employeeId
+        );
 }

@@ -1,489 +1,211 @@
 <div class="enterprise-page">
-
   <div class="report-toolbar">
+    <input
+      type="text"
+      class="enterprise-search report-search"
+      placeholder="Search employees..."
+      [(ngModel)]="searchTerm"
+      (input)="applyFilters()">
 
-  <input
-    type="text"
-    class="
-      enterprise-search
-      report-search
-    "
-    placeholder="Search employees..."
-    [(ngModel)]="searchTerm"
-    (input)="applyFilters()">
-
-  <div
-    class="enterprise-toolbar-right">
-
-    <div
-      class="enterprise-dropdown">
-
-      <button
-        type="button"
-        class="enterprise-dropdown-trigger"
-        (click)="toggleDepartmentMenu()">
-
-        <span
-          class="enterprise-dropdown-label">
-
-          {{
-            selectedDepartment ||
-            'All Departments'
-          }}
-
-        </span>
-
-        <span
-          class="enterprise-dropdown-arrow">
-
-          ▼
-
-        </span>
-
-      </button>
-
-      <div
-        *ngIf="departmentMenuOpen"
-        class="enterprise-dropdown-menu">
-
-        <button
-          type="button"
-          (click)="clearDepartmentFilter()">
-
-          All Departments
-
+    <div class="enterprise-toolbar-right">
+      <div class="enterprise-dropdown">
+        <button type="button" class="enterprise-dropdown-trigger" (click)="toggleDepartmentMenu()">
+          <span class="enterprise-dropdown-label">{{ selectedDepartment || 'All Departments' }}</span>
+          <span class="enterprise-dropdown-arrow">▼</span>
         </button>
-
-        <button
-          *ngFor="
-            let department
-            of departments
-          "
-          type="button"
-          (click)="selectDepartment(
-            department.name
-          )">
-
-          {{ department.name }}
-
-        </button>
-
+        <div *ngIf="departmentMenuOpen" class="enterprise-dropdown-menu">
+          <button type="button" (click)="clearDepartmentFilter()">All Departments</button>
+          <button *ngFor="let department of departments" type="button" (click)="selectDepartment(department.name)">
+            {{ department.name }}
+          </button>
+        </div>
       </div>
 
-    </div>
-
-    <div
-      class="enterprise-dropdown">
-
-      <button
-        type="button"
-        class="enterprise-dropdown-trigger"
-        (click)="toggleExportMenu()">
-
-        <span
-          class="enterprise-dropdown-label">
-
-          Export
-
-        </span>
-
-        <span
-          class="enterprise-dropdown-arrow">
-
-          ▼
-
-        </span>
-
-      </button>
-
-      <div
-        *ngIf="exportMenuOpen"
-        class="enterprise-dropdown-menu">
-
-        <button
-          type="button"
-          (click)="exportAs('csv')">
-
-          CSV
-
+      <div class="enterprise-dropdown">
+        <button type="button" class="enterprise-dropdown-trigger" (click)="toggleExportMenu()">
+          <span class="enterprise-dropdown-label">Export</span>
+          <span class="enterprise-dropdown-arrow">▼</span>
         </button>
-
-        <button
-          type="button"
-          (click)="exportAs('excel')">
-
-          Excel
-
-        </button>
-
-        <button
-          type="button"
-          (click)="exportAs('pdf')">
-
-          PDF
-
-        </button>
-
+        <div *ngIf="exportMenuOpen" class="enterprise-dropdown-menu">
+          <button type="button" (click)="exportAs('csv')">CSV</button>
+          <button type="button" (click)="exportAs('excel')">Excel</button>
+          <button type="button" (click)="exportAs('pdf')">PDF</button>
+        </div>
       </div>
 
+      <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="openCreateDialog()">+ Employee</button>
     </div>
-
-    <button
-      class="
-        enterprise-btn
-        enterprise-btn-primary
-      "
-      (click)="openCreateDialog()">
-
-      + Employee
-
-    </button>
-
   </div>
 
-</div>
+  <div class="table-info">{{ filteredEmployees.length }} employees found</div>
+  <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
 
-  <div
-    class="table-info">
-
-    {{ filteredEmployees.length }}
-    employees found
-
-  </div>
-
-  <div
-    *ngIf="successMessage"
-    class="success-message">
-
-    {{ successMessage }}
-
-  </div>
-
-  <div
-    *ngIf="errorMessage"
-    class="error-message">
-
-    {{ errorMessage }}
-
-  </div>
-
-  <div
-    class="enterprise-table-card">
-
-    <table
-      class="enterprise-table">
-
+  <div class="enterprise-table-card">
+    <table class="enterprise-table">
       <thead>
-
-      <tr>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('employeeNumber')">
-
-          Employee No.
-          {{ getSortIcon('employeeNumber') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('name')">
-
-          Name
-          {{ getSortIcon('name') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('department')">
-
-          Department
-          {{ getSortIcon('department') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('email')">
-
-          Email
-          {{ getSortIcon('email') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('position')">
-
-          Position
-          {{ getSortIcon('position') }}
-
-        </th>
-
-        <th>
-
-          Actions
-
-        </th>
-
-      </tr>
-
+        <tr>
+          <th class="sortable-column" (click)="sortBy('employeeNumber')">Employee No. {{ getSortIcon('employeeNumber') }}</th>
+          <th class="sortable-column" (click)="sortBy('name')">Name {{ getSortIcon('name') }}</th>
+          <th class="sortable-column col-hide-lg" (click)="sortBy('department')">Department {{ getSortIcon('department') }}</th>
+          <th class="sortable-column" (click)="sortBy('email')">Email {{ getSortIcon('email') }}</th>
+          <th class="sortable-column col-hide-lg" (click)="sortBy('position')">Position {{ getSortIcon('position') }}</th>
+          <th class="col-hide-md">Login</th>
+          <th class="col-hide-md">Role</th>
+          <th>Account</th>
+          <th class="actions-cell">Actions</th>
+        </tr>
       </thead>
-
       <tbody>
-
-      <tr
-        *ngFor="
-          let employee
-          of sortedEmployees
-        ">
-
-        <td>
-
-          {{ employee.employeeNumber }}
-
-        </td>
-
-        <td>
-
-          {{ employee.firstName }}
-          {{ employee.lastName }}
-
-        </td>
-
-        <td>
-
-          {{ employee.departmentName }}
-
-        </td>
-
-        <td>
-
-          {{ employee.email }}
-
-        </td>
-
-        <td>
-
-          {{ employee.position }}
-
-        </td>
-
-        <td
-          class="actions-cell">
-
-          <div
-            class="enterprise-actions">
-
-            <button
-              class="
-                enterprise-btn
-                enterprise-btn-secondary
-                enterprise-actions-button
-              "
-              (click)="toggleMenu(employee.id)">
-
-              ⋮
-
-            </button>
-
-            <div
-              *ngIf="
-                openMenuId === employee.id
-              "
-              class="
-                enterprise-actions-menu
-              ">
-
+        <tr *ngFor="let employee of sortedEmployees">
+          <td>{{ employee.employeeNumber }}</td>
+          <td><strong>{{ employee.firstName }} {{ employee.lastName }}</strong></td>
+          <td class="col-hide-lg">{{ employee.departmentName }}</td>
+          <td>{{ employee.email }}</td>
+          <td class="col-hide-lg">{{ employee.position }}</td>
+          <td class="col-hide-md">{{ employee.login || '-' }}</td>
+          <td class="col-hide-md">{{ employee.role || '-' }}</td>
+          <td>
+            <span *ngIf="!employee.accountCreated" class="account-status inactive">No Account</span>
+            <span *ngIf="employee.accountCreated && !employee.passwordChangeRequired" class="account-status active">Active</span>
+            <span *ngIf="employee.accountCreated && employee.passwordChangeRequired" class="account-status warning">Password Setup Required</span>
+          </td>
+          <td class="actions-cell">
+            <div class="enterprise-actions">
               <button
-                (click)="editEmployee(employee)">
-
-                Edit
-
+                type="button"
+                class="enterprise-btn enterprise-btn-secondary enterprise-actions-button"
+                (click)="toggleMenu(employee.id)">
+                ⋮
               </button>
-
-              <button
-                (click)="archiveEmployee(employee)">
-
-                Archive
-
-              </button>
-
+              <div *ngIf="openMenuId === employee.id" class="enterprise-actions-menu">
+                <button type="button" (click)="viewProfile(employee)">View Profile</button>
+                <button type="button" (click)="editEmployee(employee)">Edit</button>
+                <button type="button" *ngIf="!employee.accountCreated" (click)="openCreateAccountDialog(employee)">Create Account</button>
+                <button type="button" (click)="archiveEmployee(employee)">Archive</button>
+              </div>
             </div>
-
-          </div>
-
-        </td>
-
-      </tr>
-
+          </td>
+        </tr>
       </tbody>
-
     </table>
 
-    <div
-      *ngIf="
-        filteredEmployees.length === 0
-      "
-      class="empty-state">
-
+    <div *ngIf="filteredEmployees.length === 0" class="empty-state">
       <div>
-
-        <h3>
-
-          No employees found
-
-        </h3>
-
-        <p>
-
-          Try changing the search
-          or filter criteria.
-
-        </p>
-
+        <h3>No employees found</h3>
+        <p>Try changing the search or filter criteria.</p>
       </div>
-
     </div>
-
   </div>
 
-  <div
-    *ngIf="showDialog"
-    class="enterprise-dialog-overlay">
+  <div *ngIf="showDialog" class="enterprise-dialog-overlay">
+    <div class="enterprise-dialog">
+      <h2>{{ isEditMode ? 'Edit Employee' : 'Create Employee' }}</h2>
+      <p *ngIf="!isEditMode" class="dialog-description">
+        Create a personnel record for a new employee. User accounts are created separately after employee registration.
+      </p>
 
-    <div
-      class="enterprise-dialog">
+      <div *ngIf="!isEditMode" class="employee-info-box">
+        <strong>Employee Lifecycle</strong>
+        <p>1. Create employee record</p>
+        <p>2. Create employment contract</p>
+        <p>3. Create user account</p>
+      </div>
 
-      <h2>
-
-        {{ isEditMode
-          ? 'Edit Employee'
-          : 'New Employee' }}
-
-      </h2>
-
-      <form
-        class="enterprise-form-grid"
-        (ngSubmit)="saveEmployee()">
-
-        <select
-          [(ngModel)]="
-            employeeForm.departmentId
-          "
-          name="departmentId">
-
-          <option [value]="0">
-
-            Department
-
-          </option>
-
-          <option
-            *ngFor="
-              let department
-              of departments
-            "
-            [value]="department.id">
-
-            {{ department.name }}
-
-          </option>
-
+      <form class="enterprise-form-grid" (ngSubmit)="saveEmployee()">
+        <select [(ngModel)]="employeeForm.departmentId" name="departmentId">
+          <option [value]="0">Department *</option>
+          <option *ngFor="let department of departments" [value]="department.id">{{ department.name }}</option>
         </select>
-
-        <input
-          type="text"
-          placeholder="Employee Number"
-          [(ngModel)]="
-            employeeForm.employeeNumber
-          "
-          name="employeeNumber">
-
-        <input
-          type="text"
-          placeholder="First Name"
-          [(ngModel)]="
-            employeeForm.firstName
-          "
-          name="firstName">
-
-        <input
-          type="text"
-          placeholder="Last Name"
-          [(ngModel)]="
-            employeeForm.lastName
-          "
-          name="lastName">
-
-        <input
-          type="email"
-          placeholder="Email"
-          [(ngModel)]="
-            employeeForm.email
-          "
-          name="email">
-
-        <input
-          type="text"
-          placeholder="Phone"
-          [(ngModel)]="
-            employeeForm.phone
-          "
-          name="phone">
-
-        <input
-          type="text"
-          placeholder="Position"
-          [(ngModel)]="
-            employeeForm.position
-          "
-          name="position">
-
-        <input
-          type="date"
-          [(ngModel)]="
-            employeeForm.hireDate
-          "
-          name="hireDate">
-
+        <input type="text" placeholder="Employee Number (optional)" [(ngModel)]="employeeForm.employeeNumber" name="employeeNumber">
+        <input type="text" placeholder="First Name *" [(ngModel)]="employeeForm.firstName" name="firstName">
+        <input type="text" placeholder="Last Name *" [(ngModel)]="employeeForm.lastName" name="lastName">
+        <input type="email" placeholder="Business Email *" [(ngModel)]="employeeForm.email" name="email">
+        <input type="text" placeholder="Phone" [(ngModel)]="employeeForm.phone" name="phone">
+        <input type="text" placeholder="Position *" [(ngModel)]="employeeForm.position" name="position">
+        <input type="date" [(ngModel)]="employeeForm.hireDate" name="hireDate">
       </form>
 
-      <div
-        class="enterprise-dialog-footer">
-
-        <button
-          type="button"
-          class="
-            enterprise-btn
-            enterprise-btn-secondary
-          "
-          (click)="closeDialog()">
-
-          Cancel
-
-        </button>
-
-        <button
-          type="submit"
-          class="
-            enterprise-btn
-            enterprise-btn-primary
-          "
-          (click)="saveEmployee()">
-
-          {{ isEditMode
-            ? 'Save'
-            : 'Create' }}
-
-        </button>
-
+      <div class="enterprise-dialog-footer">
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeDialog()">Cancel</button>
+        <button type="submit" class="enterprise-btn enterprise-btn-primary" (click)="saveEmployee()">{{ isEditMode ? 'Save' : 'Create' }}</button>
       </div>
-
     </div>
-
   </div>
 
+  <div *ngIf="showAccountDialog" class="enterprise-dialog-overlay">
+    <div class="enterprise-dialog">
+      <h2>Create User Account</h2>
+      <p class="dialog-description">A temporary password will be generated automatically and sent to the employee by e-mail.</p>
+      <p>Employee: {{ selectedEmployee?.firstName }} {{ selectedEmployee?.lastName }}</p>
+
+      <div class="enterprise-form-grid">
+        <input type="text" name="login" placeholder="Login" [(ngModel)]="accountForm.login">
+        <select name="role" [(ngModel)]="accountForm.role">
+          <option value="ROLE_MANAGER">Manager</option>
+          <option value="ROLE_ADMIN">Administrator</option>
+          <option value="ROLE_DIRECTOR">Director</option>
+        </select>
+      </div>
+
+      <div class="enterprise-dialog-footer">
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeAccountDialog()">Cancel</button>
+        <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="createAccount()">Create Account</button>
+      </div>
+    </div>
+  </div>
+
+  <div *ngIf="showProfileDialog" class="enterprise-dialog-overlay">
+    <div class="enterprise-dialog employee-profile-dialog">
+      <div class="dialog-header">
+        <h2>{{ employeeDetails?.firstName }} {{ employeeDetails?.lastName }}</h2>
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeProfileDialog()">Close</button>
+      </div>
+
+      <div *ngIf="employeeDetails">
+        <div class="profile-section">
+          <h3>Personal Information</h3>
+          <p><strong>Employee No:</strong> {{ employeeDetails.employeeNumber }}</p>
+          <p><strong>Department:</strong> {{ employeeDetails.department }}</p>
+          <p><strong>Position:</strong> {{ employeeDetails.position }}</p>
+          <p><strong>Email:</strong> {{ employeeDetails.email }}</p>
+          <p><strong>Phone:</strong> {{ employeeDetails.phone || '-' }}</p>
+        </div>
+
+        <div class="profile-section" *ngIf="employeeDetails.account">
+          <h3>Identity & Access</h3>
+          <p><strong>Login:</strong> {{ employeeDetails.account.login }}</p>
+          <p><strong>Role:</strong> {{ employeeDetails.account.role }}</p>
+          <p><strong>Status:</strong> {{ employeeDetails.account.active ? 'Active' : 'Blocked' }}</p>
+          <p><strong>Password:</strong> {{ employeeDetails.account.passwordChangeRequired ? 'Password Setup Required' : 'OK' }}</p>
+        </div>
+
+        <div class="profile-section" *ngIf="employeeDetails.contract">
+          <h3>Contract</h3>
+          <p><strong>Contract No:</strong> {{ employeeDetails.contract.contractNumber }}</p>
+          <p><strong>Type:</strong> {{ employeeDetails.contract.contractType }}</p>
+          <p><strong>Weekly Hours:</strong> {{ employeeDetails.contract.weeklyHours }}</p>
+          <p><strong>Salary:</strong> {{ employeeDetails.contract.salary }} €</p>
+        </div>
+
+        <div class="profile-section">
+          <h3>Assigned Devices</h3>
+          <ul>
+            <li *ngFor="let device of employeeDetails.devices">
+              {{ device.productName }} ({{ device.inventoryNumber }})
+            </li>
+          </ul>
+        </div>
+
+        <div class="profile-section">
+          <h3>Assigned Licenses</h3>
+          <ul>
+            <li *ngFor="let license of employeeDetails.licenses">
+              {{ license.softwareName }} ({{ license.licenseNumber }})
+            </li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>

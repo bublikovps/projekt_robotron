@@ -1,6 +1,5 @@
 package com.robotron.server.controller;
 
-import com.robotron.server.dto.admin.EmployeeCreateRequest;
 import com.robotron.server.dto.admin.RoleChangeRequest;
 import com.robotron.server.service.UserService;
 import com.robotron.server.security.permissions.SecurityRoles;
@@ -16,8 +15,12 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @Tag(
-        name = "Admin Management",
-        description = "Enterprise Benutzerverwaltung mit RBAC- und Permission-System"
+        name = "Identity Administration",
+        description = """
+                Verwaltung von Benutzerkonten,
+                Rollen, Berechtigungen
+                und Sicherheitsoperationen.
+                """
 )
 @RestController
 @RequestMapping("/api/admin/users")
@@ -35,7 +38,7 @@ public class AdminController {
     }
 
     @Operation(
-            summary = "Alle Benutzer laden",
+            summary = "Alle Benutzerkonten laden",
             description = "Lädt die komplette Benutzerliste aus PostgreSQL."
     )
     @GetMapping
@@ -51,31 +54,7 @@ public class AdminController {
     }
 
     @Operation(
-            summary = "Mitarbeiter erstellen",
-            description = "Erzeugt einen neuen Mitarbeiter mit temporärem Passwort und Mailpit-Benachrichtigung."
-    )
-    @PostMapping
-    public ResponseEntity<?> createEmployee(
-            @RequestBody EmployeeCreateRequest request) {
-
-        log.info(
-                "[ADMIN] Versuch, einen Mitarbeiter anzulegen. Login: {}, Rolle: {}",
-                request.getLogin(),
-                request.getRole()
-        );
-
-        userService.createEmployee(request);
-
-        return ResponseEntity.ok(
-                Map.of(
-                        "message",
-                        "Mitarbeiter erfolgreich angelegt und Zugangsdaten per E-Mail versendet."
-                )
-        );
-    }
-
-    @Operation(
-            summary = "Benutzerrolle ändern",
+            summary = "Rolle eines Benutzerkontos ändern",
             description = "Ändert die Rolle eines Benutzers gemäß der RBAC-Hierarchie."
     )
     @PutMapping("/{userId}/role")
@@ -133,7 +112,7 @@ public class AdminController {
     }
 
     @Operation(
-            summary = "Benutzer sperren",
+            summary = "Benutzerkonto sperren",
             description = "Sperrt einen Benutzer durch Setzen des Active-Flags auf FALSE."
     )
     @PutMapping("/{userId}/block")
@@ -151,7 +130,7 @@ public class AdminController {
     }
 
     @Operation(
-            summary = "Benutzer entsperren",
+            summary = "Benutzerkonto entsperren",
             description = "Entsperrt einen Benutzer durch Setzen des Active-Flags auf TRUE."
     )
     @PutMapping("/{userId}/unblock")
@@ -169,7 +148,7 @@ public class AdminController {
     }
 
     @Operation(
-            summary = "Benutzer löschen",
+            summary = "Benutzerkonto löschen",
             description = "Löscht einen Benutzer DSGVO-konform aus dem System."
     )
     @DeleteMapping("/{userId}")

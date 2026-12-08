@@ -36,6 +36,14 @@ export interface AdminUserData {
 
   anonymized: boolean;
 
+  passwordChangeRequired: boolean;
+
+  employeeId?: number | null;
+
+  employeeNumber?: string | null;
+
+  departmentName?: string | null;
+
 }
 
 @Injectable({
@@ -57,24 +65,6 @@ export class AdminService {
       AdminUserData[]
     >(
       this.apiUrl,
-      {
-        withCredentials: true
-      }
-    );
-
-  }
-
-  createEmployee(
-    employeeData: {
-      login: string;
-      email: string;
-      role: string;
-    }
-  ): Observable<any> {
-
-    return this.http.post<any>(
-      this.apiUrl,
-      employeeData,
       {
         withCredentials: true
       }

@@ -6,5 +6,7 @@ export interface CurrentUserResponse {
 
   role: string;
 
+  permissions: string[];
+
   passwordChangeRequired: boolean;
 }

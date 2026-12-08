@@ -20,4 +20,14 @@ export interface EmployeeResponse {
 
   active: boolean;
 
+  userId: number | null;
+
+  login: string | null;
+
+  role: string | null;
+
+  accountCreated: boolean;
+
+  passwordChangeRequired: boolean;
+
 }

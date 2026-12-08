@@ -20,6 +20,16 @@ public class EmployeeResponse {
 
     private String position;
 
+    private Long userId;
+
+    private String login;
+
+    private String role;
+
+    private boolean accountCreated;
+
+    private boolean passwordChangeRequired;
+
     private boolean active;
 
     public EmployeeResponse(
@@ -32,7 +42,15 @@ public class EmployeeResponse {
             String email,
             String phone,
             String position,
-            boolean active) {
+            boolean active,
+
+            Long userId,
+            String login,
+            String role,
+            boolean accountCreated,
+            boolean passwordChangeRequired
+        
+        ) {
 
         this.id = id;
         this.departmentId = departmentId;
@@ -44,6 +62,11 @@ public class EmployeeResponse {
         this.phone = phone;
         this.position = position;
         this.active = active;
+        this.userId = userId;
+        this.login = login;
+        this.role = role;
+        this.accountCreated = accountCreated;
+        this.passwordChangeRequired = passwordChangeRequired;
     }
 
     public Long getId() {
@@ -84,5 +107,25 @@ public class EmployeeResponse {
 
     public boolean isActive() {
         return active;
+    }
+
+    public Long getUserId() {
+        return userId;
+    }
+
+    public String getLogin() {
+        return login;
+    }
+
+    public String getRole() {
+        return role;
+    }
+
+    public boolean isAccountCreated() {
+        return accountCreated;
+    }
+
+    public boolean isPasswordChangeRequired() {
+        return passwordChangeRequired;
     }
 }

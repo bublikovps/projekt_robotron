@@ -73,7 +73,7 @@ export class LoginComponent {
                   setTimeout(() => {
 
                     this.router.navigate([
-                      '/profile'
+                      '/change-password'
                     ]);
 
                   }, 2000);

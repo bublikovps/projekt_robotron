@@ -25,6 +25,17 @@ export const AUTH_ROUTES: Routes = [
   {
     path: 'reset-password',
     component: ResetPasswordComponent
+  },
+
+  {
+    path: 'change-password',
+
+    loadComponent: () =>
+      import(
+        './change-password/change-password.component'
+      ).then(
+        m => m.ChangePasswordComponent
+      )
   }
 
 ];

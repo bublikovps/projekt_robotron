@@ -582,6 +582,10 @@ public class AuthController {
         return ResponseEntity.ok(Map.of("message", "Passwort erfolgreich zurueckgesetzt!"));
     }
 
+    @Operation(
+        summary = "Aktuellen Benutzer abrufen",
+        description = "Liefert die Profil- und Rolleninformationen des aktuell angemeldeten Benutzers anhand des JWT-Cookies zurück."
+    )
     @GetMapping("/me")
     public ResponseEntity<?> getCurrentUser() {
 
@@ -646,6 +650,12 @@ public class AuthController {
 
         response.setRole(
             role
+        );
+
+        response.setPermissions(
+                securityService.getPermissionsForUser(
+                        user.getLogin()
+                )
         );
 
         response.setPasswordChangeRequired(

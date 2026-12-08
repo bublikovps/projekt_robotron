@@ -249,6 +249,58 @@ public class SecurityConfig {
                         )
 
                         // ==================================================
+                        // EMPLOYEE IDENTITY MANAGEMENT
+                        // ==================================================
+
+                        .requestMatchers(
+                                HttpMethod.POST,
+                                "/api/employees/*/account"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_CREATE
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/employees/*/account/lock"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_LOCK
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/employees/*/account/unlock"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_UNLOCK
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/employees/*/account/reset-password"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_RESET_PASSWORD
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/employees/*/account/force-password-change"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_FORCE_PASSWORD_CHANGE
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.DELETE,
+                                "/api/employees/*/account"
+                        )
+                        .hasAuthority(
+                                SecurityPermissions.EMPLOYEE_ACCOUNT_UNLINK
+                        )
+
+                        // ==================================================
                         // CONTRACTS
                         // ==================================================
 
@@ -529,6 +581,24 @@ public class SecurityConfig {
                                 "/api/admin/users/**"
                         ).hasAuthority(
                                 SecurityPermissions.USER_DELETE
+                        )
+
+                        // ==================================================
+                        // IAM SECURITY
+                        // ==================================================
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/admin/security/roles"
+                        ).hasAuthority(
+                                SecurityPermissions.USER_READ
+                        )
+
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/admin/security/permissions"
+                        ).hasAuthority(
+                                SecurityPermissions.USER_READ
                         )
 
                         .anyRequest().permitAll()

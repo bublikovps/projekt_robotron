@@ -134,6 +134,17 @@ implements OnInit {
     return this.currentUser()?.role === role;
   }
 
+  hasPermission(
+    permission: string
+  ): boolean {
+
+    return this.authService
+      .hasPermission(
+        permission
+      );
+
+  }
+
   getRoleDisplayName(): string {
 
     switch (
@@ -216,12 +227,10 @@ implements OnInit {
 
   canUseCart(): boolean {
 
-    const role =
-    this.currentUser()?.role ?? '';
-
-  return role !== 'ROLE_MANAGER'
-      && role !== 'ROLE_ADMIN'
-      && role !== 'ROLE_DIRECTOR';
+    return this.authService
+      .hasPermission(
+        'ORDER_CREATE'
+      );
 
   }
 }

@@ -1,5 +1,7 @@
 package com.robotron.server.dto.auth;
 
+import java.util.Set;
+
 public class CurrentUserResponse {
 
     private Long id;
@@ -9,6 +11,8 @@ public class CurrentUserResponse {
     private String role;
 
     private boolean passwordChangeRequired;
+
+    private Set<String> permissions;
 
     public Long getId() {
         return id;
@@ -44,4 +48,15 @@ public class CurrentUserResponse {
         this.passwordChangeRequired =
                 passwordChangeRequired;
     }
+
+    public Set<String> getPermissions() {
+        return permissions;
+    }
+
+    public void setPermissions(
+            Set<String> permissions
+    ) {
+        this.permissions = permissions;
+    }
+
 }

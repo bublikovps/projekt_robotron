@@ -348,4 +348,22 @@ public final class SecurityPermissions {
 
         public static final String CATEGORY_DELETE =
                 "CATEGORY_DELETE";
+
+        public static final String EMPLOYEE_ACCOUNT_CREATE =
+        "EMPLOYEE_ACCOUNT_CREATE";
+
+        public static final String EMPLOYEE_ACCOUNT_LOCK =
+                "EMPLOYEE_ACCOUNT_LOCK";
+
+        public static final String EMPLOYEE_ACCOUNT_UNLOCK =
+                "EMPLOYEE_ACCOUNT_UNLOCK";
+
+        public static final String EMPLOYEE_ACCOUNT_RESET_PASSWORD =
+                "EMPLOYEE_ACCOUNT_RESET_PASSWORD";
+
+        public static final String EMPLOYEE_ACCOUNT_FORCE_PASSWORD_CHANGE =
+                "EMPLOYEE_ACCOUNT_FORCE_PASSWORD_CHANGE";
+
+        public static final String EMPLOYEE_ACCOUNT_UNLINK =
+                "EMPLOYEE_ACCOUNT_UNLINK";
 }

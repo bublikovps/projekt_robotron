@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 
 import { AdministrationComponent } from './administration.component';
 
-import { roleGuard } from '../../core/guards/role.guard';
+import { permissionGuard } from '../../core/guards/permission.guard';
 import { passwordChangeGuard } from '../../core/guards/password-change.guard';
 
 export const ADMINISTRATION_ROUTES: Routes = [
@@ -14,13 +14,12 @@ export const ADMINISTRATION_ROUTES: Routes = [
 
     canActivate: [
       passwordChangeGuard,
-      roleGuard
+      permissionGuard
     ],
 
     data: {
-      expectedRoles: [
-        'ROLE_ADMIN',
-        'ROLE_DIRECTOR'
+      requiredPermissions: [
+        'USER_READ'
       ]
     }
   }
