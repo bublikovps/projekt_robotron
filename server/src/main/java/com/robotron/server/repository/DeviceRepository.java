@@ -5,14 +5,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface DeviceRepository
-        extends JpaRepository<Device, Long> {
+public interface DeviceRepository extends JpaRepository<Device, Long> {
 
     List<Device> findByActiveTrue();
 
-    boolean existsByInventoryNumberIgnoreCase(
-            String inventoryNumber);
+    List<Device> findByActiveFalse();
 
-    boolean existsBySerialNumberIgnoreCase(
-            String serialNumber);
+    boolean existsByInventoryNumberIgnoreCase(String inventoryNumber);
+
+    boolean existsBySerialNumberIgnoreCase(String serialNumber);
 }

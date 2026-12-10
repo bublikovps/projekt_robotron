@@ -1,4 +1,6 @@
 <div class="enterprise-page admin-workspace">
+  <app-breadcrumb [items]="breadcrumbs"></app-breadcrumb>
+
   <div class="workspace-header">
     <h1>Identity & Access Management</h1>
     <p>User Accounts, Customer Identities, Roles and Access Control.</p>
@@ -21,16 +23,19 @@
     <button type="button" class="workspace-tab" [class.active]="selectedArea === 'customers'" (click)="selectArea('customers')">Kunden</button>
     <button type="button" class="workspace-tab" [class.active]="selectedArea === 'roles'" (click)="selectArea('roles')">Rollen</button>
     <button type="button" class="workspace-tab" [class.active]="selectedArea === 'permissions'" (click)="selectArea('permissions')">Berechtigungen</button>
+    <button type="button" class="workspace-tab" [class.active]="selectedArea === 'audit'" (click)="selectArea('audit')">Audit-Log</button>
   </div>
 
-  <div class="report-toolbar">
-    <input
-      type="text"
-      class="enterprise-search report-search"
-      placeholder="Suchen..."
-      [(ngModel)]="searchTerm"
-      (input)="filterUsers()">
-  </div>
+  @if (selectedArea === 'users' || selectedArea === 'customers') {
+    <div class="report-toolbar">
+      <input
+        type="text"
+        class="enterprise-search report-search"
+        placeholder="Suchen..."
+        [(ngModel)]="searchTerm"
+        (input)="filterUsers()">
+    </div>
+  }
 
   @if (errorMessage) {
     <div class="error-message">{{ errorMessage }}</div>
@@ -47,6 +52,7 @@
             <th>Role</th>
             <th>Description</th>
             <th>Permissions</th>
+            <th class="actions-cell">Actions</th>
           </tr>
         </thead>
         <tbody>
@@ -54,7 +60,15 @@
             <tr>
               <td><strong>{{ getRoleLabel(role.name) }}</strong></td>
               <td>{{ role.description }}</td>
-              <td>{{ role.permissionsCount }}</td>
+              <td><span class="enterprise-badge">{{ role.permissionsCount }}</span></td>
+              <td class="actions-cell">
+                <button
+                  type="button"
+                  class="enterprise-btn enterprise-btn-secondary"
+                  (click)="openRolePermissions(role)">
+                  Berechtigungen
+                </button>
+              </td>
             </tr>
           }
         </tbody>
@@ -76,6 +90,66 @@
             <tr>
               <td><strong>{{ permission.name }}</strong></td>
               <td>{{ permission.description }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+
+  @if (selectedArea === 'audit') {
+    <div class="report-toolbar">
+      <input
+        type="text"
+        class="enterprise-search report-search"
+        placeholder="Akteur, Aktion, Ziel-ID oder Details suchen..."
+        [(ngModel)]="auditSearchTerm"
+        (input)="filterAuditLogs()">
+
+      <div class="audit-toolbar-right">
+        <select class="enterprise-select" [(ngModel)]="auditModuleFilter" (change)="filterAuditLogs()">
+          <option value="ALL">Alle Module</option>
+          @for (mod of availableAuditModules; track mod) {
+            <option [value]="mod">{{ mod }}</option>
+          }
+        </select>
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="loadAuditLogs()">Aktualisieren</button>
+      </div>
+    </div>
+
+    <div class="enterprise-table-card">
+      <table class="enterprise-table">
+        <thead>
+          <tr>
+            <th>Zeitstempel</th>
+            <th>Akteur</th>
+            <th>Modul</th>
+            <th>Aktion</th>
+            <th>Ziel</th>
+            <th class="col-hide-lg">Details</th>
+            <th class="col-hide-md">IP-Adresse</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of filteredAuditLogs; track entry.id) {
+            <tr>
+              <td class="nowrap-cell">{{ entry.createdAt | date:'dd.MM.yyyy HH:mm:ss' }}</td>
+              <td><strong>{{ entry.actorLogin }}</strong></td>
+              <td><span class="enterprise-badge">{{ entry.module }}</span></td>
+              <td><span class="audit-action-badge">{{ entry.action }}</span></td>
+              <td>
+                @if (entry.targetType || entry.targetId) {
+                  {{ entry.targetType || '' }} #{{ entry.targetId || '-' }}
+                } @else {
+                  -
+                }
+              </td>
+              <td class="col-hide-lg audit-details-cell">{{ entry.details || '-' }}</td>
+              <td class="col-hide-md">{{ entry.ipAddress || '-' }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty-table-cell">Keine Audit-Einträge gefunden.</td>
             </tr>
           }
         </tbody>
@@ -168,7 +242,7 @@
                 <td><span class="enterprise-badge">{{ getRoleLabel(user.role) }}</span></td>
                 <td class="col-hide-lg">{{ user.departmentName || '-' }}</td>
                 <td class="col-hide-lg">{{ user.employeeNumber || '-' }}</td>
-                <td class="col-hide-md">
+                                <td class="col-hide-md">
                   <span class="enterprise-badge" [class.enterprise-badge-warning]="user.passwordChangeRequired">
                     {{ getPasswordStatus(user) }}
                   </span>
@@ -193,14 +267,17 @@
                         @if (user.employeeId) {
                           <button type="button" (click)="viewUserDetails(user)">Details</button>
                         }
-                        @if (!user.anonymized) {
-                          @if (user.active) {
-                            <button type="button" (click)="onBlockUser(user.id)">Sperren</button>
-                          } @else {
-                            <button type="button" (click)="onUnblockUser(user.id)">Entsperren</button>
+                        @if (canManageUser(user)) {
+                          <button type="button" (click)="openUserPermissions(user)">Berechtigungen</button>
+                          @if (!user.anonymized) {
+                            @if (user.active) {
+                              <button type="button" (click)="onBlockUser(user.id)">Sperren</button>
+                            } @else {
+                              <button type="button" (click)="onUnblockUser(user.id)">Entsperren</button>
+                            }
                           }
                         }
-                        @if (isDirector() && canDelete(user)) {
+                        @if (isDirector() && canDelete(user) && canManageUser(user)) {
                           <button type="button" class="menu-danger" (click)="onDeleteUser(user.id)">Löschen</button>
                         }
                       </div>
@@ -242,6 +319,173 @@
               <p><strong>Password:</strong> {{ selectedUserDetails.account.passwordChangeRequired ? 'Change Required' : 'OK' }}</p>
             </div>
           }
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showRolePermissionsDialog && selectedRole) {
+    <div class="enterprise-dialog-overlay">
+      <div class="enterprise-dialog role-permissions-dialog">
+        <div class="dialog-header">
+          <div>
+            <h2>Berechtigungen: {{ getRoleLabel(selectedRole.name) }}</h2>
+            <p class="dialog-subtitle">{{ selectedRole.description }}</p>
+          </div>
+          <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeRolePermissions()">Schließen</button>
+        </div>
+
+        <div class="permissions-toolbar">
+          <input
+            type="text"
+            class="enterprise-search permissions-search"
+            placeholder="Berechtigung suchen..."
+            [(ngModel)]="rolePermissionSearchTerm">
+
+          <div class="permissions-bulk-actions">
+            <span class="enterprise-badge">{{ assignedRolePermissionsCount }} / {{ rolePermissions.length }} aktiv</span>
+            <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="setAllRolePermissions(true)">Alle auswählen</button>
+            <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="setAllRolePermissions(false)">Alle abwählen</button>
+          </div>
+        </div>
+
+        <div class="permissions-list">
+          @for (permission of filteredRolePermissions; track permission.id) {
+            <label class="permission-item" [class.assigned]="permission.assigned">
+              <input
+                type="checkbox"
+                [checked]="permission.assigned"
+                (change)="toggleRolePermission(permission)">
+              <div class="permission-item-info">
+                <strong>{{ permission.name }}</strong>
+                <span>{{ permission.description }}</span>
+              </div>
+            </label>
+          }
+        </div>
+
+        <div class="enterprise-dialog-footer">
+          <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeRolePermissions()">Abbrechen</button>
+          <button
+            type="button"
+            class="enterprise-btn enterprise-btn-primary"
+            [disabled]="isSavingRolePermissions"
+            (click)="saveRolePermissions()">
+            {{ isSavingRolePermissions ? 'Speichert...' : 'Speichern' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+  @if (showUserPermissionsDialog && selectedPermissionUser) {
+    <div class="enterprise-dialog-overlay">
+      <div class="enterprise-dialog role-permissions-dialog">
+        <div class="dialog-header">
+          <div>
+            <h2>Benutzerberechtigungen: {{ selectedPermissionUser.login }}</h2>
+            <p class="dialog-subtitle">Basisrolle: {{ getRoleLabel(selectedPermissionUser.role) }} — Individuelle Anpassungen überschreiben die Rollenrechte.</p>
+          </div>
+          <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeUserPermissions()">Schließen</button>
+        </div>
+
+        <div class="job-profiles-bar">
+          <span class="job-profiles-label">Funktionsprofile:</span>
+          @for (profile of jobProfiles; track profile.key) {
+            <button
+              type="button"
+              class="profile-preset-btn"
+              (click)="applyJobProfile(profile)">
+              {{ profile.label }}
+            </button>
+          }
+          <button
+            type="button"
+            class="profile-preset-btn reset-btn"
+            (click)="resetUserPermissionsToRole()">
+            Auf Rolle zurücksetzen
+          </button>
+        </div>
+
+        <div class="permissions-toolbar">
+          <input
+            type="text"
+            class="enterprise-search permissions-search"
+            placeholder="Berechtigung suchen..."
+            [(ngModel)]="userPermissionSearchTerm">
+
+          <div class="permissions-filter-pills">
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="userPermissionFilter === 'ALL'"
+              (click)="setUserPermissionFilter('ALL')">
+              Alle ({{ userPermissions.length }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill"
+              [class.active]="userPermissionFilter === 'OVERRIDES'"
+              (click)="setUserPermissionFilter('OVERRIDES')">
+              Nur Abweichungen ({{ userOverridesCount }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill grant-pill"
+              [class.active]="userPermissionFilter === 'GRANT'"
+              (click)="setUserPermissionFilter('GRANT')">
+              Nur GRANT ({{ userGrantsCount }})
+            </button>
+            <button
+              type="button"
+              class="filter-pill deny-pill"
+              [class.active]="userPermissionFilter === 'DENY'"
+              (click)="setUserPermissionFilter('DENY')">
+              Nur DENY ({{ userDeniesCount }})
+            </button>
+          </div>
+        </div>
+
+        <div class="permissions-list">
+          @for (permission of filteredUserPermissions; track permission.id) {
+            <label
+              class="permission-item"
+              [class.inherited-active]="permission.effective && permission.overrideEffect === null"
+              [class.override-grant]="permission.overrideEffect === 'GRANT'"
+              [class.override-deny]="permission.overrideEffect === 'DENY'">
+              <input
+                type="checkbox"
+                [checked]="permission.effective"
+                (change)="toggleUserPermission(permission)">
+                            <div class="permission-item-info">
+                <div class="permission-item-header">
+                  <strong>{{ permission.name }}</strong>
+                  @if (permission.overrideEffect === 'GRANT') {
+                    <span class="override-badge grant">+ Zusatz (GRANT)</span>
+                  } @else if (permission.overrideEffect === 'DENY') {
+                    <span class="override-badge deny">− Entzogen (DENY)</span>
+                  } @else if (permission.inherited) {
+                    <span class="override-badge role">Geerbt (Rolle)</span>
+                  }
+                </div>
+                <span>{{ permission.description }}</span>
+              </div>
+            </label>
+          }
+        </div>
+
+        <div class="enterprise-dialog-footer dialog-footer-between">
+          <span class="enterprise-badge">Aktiv gesamt: {{ effectiveUserPermissionsCount }} / {{ userPermissions.length }}</span>
+          <div class="footer-actions-group">
+            <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeUserPermissions()">Abbrechen</button>
+            <button
+              type="button"
+              class="enterprise-btn enterprise-btn-primary"
+              [disabled]="isSavingUserPermissions"
+              (click)="saveUserPermissions()">
+              {{ isSavingUserPermissions ? 'Speichert...' : 'Speichern' }}
+            </button>
+          </div>
         </div>
       </div>
     </div>

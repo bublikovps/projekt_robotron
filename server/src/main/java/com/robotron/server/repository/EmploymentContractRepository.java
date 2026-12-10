@@ -6,15 +6,13 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.List;
 import java.util.Optional;
 
-public interface EmploymentContractRepository
-        extends JpaRepository<EmploymentContract, Long> {
+public interface EmploymentContractRepository extends JpaRepository<EmploymentContract, Long> {
 
     List<EmploymentContract> findByActiveTrue();
 
-    boolean existsByContractNumberIgnoreCase(
-            String contractNumber);
+    List<EmploymentContract> findByActiveFalse();
 
-    Optional<EmploymentContract> findByEmployeeIdAndActiveTrue(
-                Long employeeId
-        );
+    boolean existsByContractNumberIgnoreCase(String contractNumber);
+
+    Optional<EmploymentContract> findByEmployeeIdAndActiveTrue(Long employeeId);
 }

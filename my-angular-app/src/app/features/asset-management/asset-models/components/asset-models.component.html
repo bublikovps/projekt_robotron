@@ -414,205 +414,96 @@
 
   </div>
 
-  <div
-    *ngIf="showDialog"
-    class="enterprise-dialog-overlay">
+    <div *ngIf="showDialog" class="enterprise-dialog-overlay">
+    <div class="enterprise-dialog">
+      <h2>{{ isEditMode ? 'Edit Asset Model' : 'New Asset Model' }}</h2>
 
-    <div
-      class="enterprise-dialog">
-
-      <h2>
-
-        {{
-          isEditMode
-            ? 'Edit Asset Model'
-            : 'New Asset Model'
-        }}
-
-      </h2>
-
-      <form
-        class="enterprise-form-grid">
-
+      <form class="enterprise-form-grid" (ngSubmit)="saveAssetModel()">
         <div class="form-field">
-
-          <label>
-
-            Asset Code
-
-          </label>
-
+          <label>Asset Code *</label>
           <input
             type="text"
-            [(ngModel)]="
-              assetModelForm.assetCode
-            "
+            placeholder="e.g. MOD-LAP-001"
+            [(ngModel)]="assetModelForm.assetCode"
             name="assetCode">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Name
-
-          </label>
-
+          <label>Model Name *</label>
           <input
             type="text"
-            [(ngModel)]="
-              assetModelForm.name
-            "
+            placeholder="e.g. ThinkPad X1 Carbon Gen 12"
+            [(ngModel)]="assetModelForm.name"
             name="name">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Manufacturer
-
-          </label>
-
+          <label>Manufacturer *</label>
           <input
             type="text"
-            [(ngModel)]="
-              assetModelForm.manufacturer
-            "
+            placeholder="e.g. Lenovo"
+            [(ngModel)]="assetModelForm.manufacturer"
             name="manufacturer">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Category
-
-          </label>
-
+          <label>Category *</label>
           <input
             type="text"
-            [(ngModel)]="
-              assetModelForm.assetCategory
-            "
+            placeholder="e.g. Notebook"
+            [(ngModel)]="assetModelForm.assetCategory"
             name="assetCategory">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Purchase Price
-
-          </label>
-
+          <label>Default Purchase Price (€) *</label>
           <input
             type="number"
-            [(ngModel)]="
-              assetModelForm.defaultPurchasePrice
-            "
+            min="0"
+            step="0.01"
+            placeholder="1850.00"
+            [(ngModel)]="assetModelForm.defaultPurchasePrice"
             name="defaultPurchasePrice">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Lifetime (Months)
-
-          </label>
-
+          <label>Expected Lifetime (Months) *</label>
           <input
             type="number"
-            [(ngModel)]="
-              assetModelForm.expectedLifetimeMonths
-            "
+            min="1"
+            placeholder="48"
+            [(ngModel)]="assetModelForm.expectedLifetimeMonths"
             name="expectedLifetimeMonths">
-
         </div>
 
         <div class="form-field">
-
-          <label>
-
-            Warranty (Months)
-
-          </label>
-
+          <label>Default Warranty (Months) *</label>
           <input
             type="number"
-            [(ngModel)]="
-              assetModelForm.defaultWarrantyMonths
-            "
+            min="0"
+            placeholder="36"
+            [(ngModel)]="assetModelForm.defaultWarrantyMonths"
             name="defaultWarrantyMonths">
-
         </div>
 
-        <div
-          class="
-            form-field
-            form-field-full
-          ">
-
-          <label>
-
-            Description
-
-          </label>
-
+        <div class="form-field form-field-full">
+          <label>Technical Description (optional)</label>
           <textarea
             rows="4"
-            [(ngModel)]="
-              assetModelForm.description
-            "
-            name="description">
-
-          </textarea>
-
+            placeholder="CPU, RAM, SSD, display specs or standard accessories..."
+            [(ngModel)]="assetModelForm.description"
+            name="description"></textarea>
         </div>
-
       </form>
 
-      <div
-        class="enterprise-dialog-footer">
-
-        <button
-          type="button"
-          class="
-            enterprise-btn
-            enterprise-btn-secondary
-          "
-          (click)="closeDialog()">
-
-          Cancel
-
+      <div class="enterprise-dialog-footer">
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeDialog()">Cancel</button>
+        <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="saveAssetModel()">
+          {{ isEditMode ? 'Save' : 'Create' }}
         </button>
-
-        <button
-          type="button"
-          class="
-            enterprise-btn
-            enterprise-btn-primary
-          "
-          (click)="saveAssetModel()">
-
-          {{
-            isEditMode
-              ? 'Save'
-              : 'Create'
-          }}
-
-        </button>
-
       </div>
-
     </div>
-
   </div>
+
 
 </div>

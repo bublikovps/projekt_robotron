@@ -1,257 +1,202 @@
 <div class="asset-container page-content">
+  <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
 
   <div class="workspace-header">
-
-    <h1>
-
-      Asset Management
-
-    </h1>
-
+    <h1>Asset Management</h1>
   </div>
 
   <div class="workspace-tabs">
+    @if (canViewMasterData()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'master-data'"
+        (click)="selectArea('master-data')">
+        Master Data
+      </button>
+    }
 
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'master-data'"
-      (click)="selectArea('master-data')">
+    @if (canViewOperations()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'operations'"
+        (click)="selectArea('operations')">
+        Operations
+      </button>
+    }
 
-      Master Data
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'operations'"
-      (click)="selectArea('operations')">
-
-      Operations
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="selectedArea === 'analytics'"
-      (click)="selectArea('analytics')">
-
-      Analytics
-
-    </button>
-
+    @if (canViewAnalytics()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'analytics'"
+        (click)="selectArea('analytics')">
+        Analytics
+      </button>
+    }
   </div>
 
   @if (selectedArea === 'master-data') {
-
     <div class="module-tabs">
+      @if (hasPermission('DEPARTMENT_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'departments'"
+          (click)="selectModule('departments')">
+          Departments
+        </button>
+      }
 
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'departments'"
-        (click)="selectModule('departments')">
+      @if (hasPermission('EMPLOYEE_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'employees'"
+          (click)="selectModule('employees')">
+          Employees
+        </button>
+      }
 
-        Departments
+      @if (hasPermission('DEVICE_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'asset-models'"
+          (click)="selectModule('asset-models')">
+          Asset Models
+        </button>
+      }
 
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'employees'"
-        (click)="selectModule('employees')">
-
-        Employees
-
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'asset-models'"
-        (click)="selectModule('asset-models')">
-
-        Asset Models
-
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'contracts'"
-        (click)="selectModule('contracts')">
-
-        Contracts
-
-      </button>
-
+      @if (hasPermission('CONTRACT_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'contracts'"
+          (click)="selectModule('contracts')">
+          Contracts
+        </button>
+      }
     </div>
-
   }
 
   @if (selectedArea === 'operations') {
-
     <div class="module-tabs">
+      @if (hasPermission('DEVICE_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'devices'"
+          (click)="selectModule('devices')">
+          Devices
+        </button>
+      }
 
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'devices'"
-        (click)="selectModule('devices')">
+      @if (hasPermission('LICENSE_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'software-licenses'"
+          (click)="selectModule('software-licenses')">
+          Software Licenses
+        </button>
+      }
 
-        Devices
+      @if (hasPermission('ASSIGNMENT_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'device-assignments'"
+          (click)="selectModule('device-assignments')">
+          Device Assignments
+        </button>
+      }
 
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'software-licenses'"
-        (click)="selectModule('software-licenses')">
-
-        Software Licenses
-
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'device-assignments'"
-        (click)="selectModule('device-assignments')">
-
-        Device Assignments
-
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="selectedModule === 'license-assignments'"
-        (click)="selectModule('license-assignments')">
-
-        License Assignments
-
-      </button>
-
+      @if (hasPermission('LICENSE_ASSIGNMENT_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'license-assignments'"
+          (click)="selectModule('license-assignments')">
+          License Assignments
+        </button>
+      }
     </div>
-
   }
 
-  @if (selectedArea === 'analytics') {
-
+  @if (selectedArea === 'analytics' && canViewAnalytics()) {
     <div class="module-tabs">
-
       <button
+        type="button"
         class="module-tab"
         [class.active]="selectedModule === 'asset-value'"
         (click)="selectModule('asset-value')">
-
         Asset Value
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
         [class.active]="selectedModule === 'department-assets'"
         (click)="selectModule('department-assets')">
-
         Department Assets
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
         [class.active]="selectedModule === 'active-devices'"
         (click)="selectModule('active-devices')">
-
         Active Devices
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
         [class.active]="selectedModule === 'expiring-licenses'"
         (click)="selectModule('expiring-licenses')">
-
         Expiring Licenses
-
       </button>
-
     </div>
-
   }
 
-  <app-breadcrumb
-    [items]="breadcrumbItems">
-  </app-breadcrumb>
-
   <div class="workspace-content">
-
     @if (selectedModule === 'departments') {
-
       <app-departments />
-
     }
-
     @if (selectedModule === 'employees') {
-
       <app-employees />
-
     }
-
     @if (selectedModule === 'asset-models') {
-
       <app-asset-models />
-
     }
-
-
     @if (selectedModule === 'contracts') {
-
       <app-contracts />
-
     }
-
     @if (selectedModule === 'devices') {
-
       <app-devices />
-
     }
-
     @if (selectedModule === 'software-licenses') {
-
       <app-software-licenses />
-
     }
-
     @if (selectedModule === 'device-assignments') {
-
       <app-device-assignments />
-
     }
-
     @if (selectedModule === 'license-assignments') {
-
       <app-license-assignments />
-
     }
-
     @if (selectedModule === 'asset-value') {
-
       <app-asset-value />
-
     }
-
     @if (selectedModule === 'department-assets') {
-
       <app-department-assets />
-
     }
-
     @if (selectedModule === 'active-devices') {
-
       <app-active-devices />
-
     }
-
     @if (selectedModule === 'expiring-licenses') {
-
       <app-expiring-licenses />
-
     }
-
   </div>
-
 </div>

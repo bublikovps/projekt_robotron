@@ -3,9 +3,15 @@ package com.robotron.server.repository;
 import com.robotron.server.model.SoftwareLicense;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-public interface SoftwareLicenseRepository
-        extends JpaRepository<SoftwareLicense, Long> {
+import java.util.List;
 
-    boolean existsByLicenseKey(
-            String licenseKey);
+public interface SoftwareLicenseRepository extends JpaRepository<SoftwareLicense, Long> {
+
+    List<SoftwareLicense> findByActiveTrue();
+
+    List<SoftwareLicense> findByActiveFalse();
+
+    boolean existsByLicenseKey(String licenseKey);
+
+    boolean existsByLicenseNumberIgnoreCase(String licenseNumber);
 }

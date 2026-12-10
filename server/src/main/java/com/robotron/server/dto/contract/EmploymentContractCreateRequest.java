@@ -1,7 +1,6 @@
 package com.robotron.server.dto.contract;
 
 import com.robotron.server.model.enums.ContractType;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
@@ -12,7 +11,6 @@ public class EmploymentContractCreateRequest {
     @NotNull
     private Long employeeId;
 
-    @NotBlank
     private String contractNumber;
 
     @NotNull

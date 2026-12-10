@@ -253,6 +253,23 @@
   min-height: 120px;
 }
 
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--enterprise-text);
+}
+
+.form-field-full {
+  grid-column: 1 / -1;
+}
+
+
 .enterprise-dialog select,
 .enterprise-dialog input,
 .enterprise-dialog textarea {

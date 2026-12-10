@@ -321,64 +321,38 @@
 
   </div>
 
-  <div
-    *ngIf="showDialog"
-    class="enterprise-dialog-overlay">
-
+    <div *ngIf="showDialog" class="enterprise-dialog-overlay">
     <div class="enterprise-dialog">
+      <h2>{{ isEditMode ? 'Edit Category' : 'New Category' }}</h2>
 
-      <h2>
+      <form (ngSubmit)="saveCategory()">
+        <div class="form-field">
+          <label>Category Name *</label>
+          <input
+            type="text"
+            name="name"
+            placeholder="e.g. Notebooks & Workstations"
+            [(ngModel)]="categoryForm.name"
+            required>
+        </div>
 
-        {{
-          isEditMode
-            ? 'Edit Category'
-            : 'New Category'
-        }}
+        <div class="enterprise-dialog-footer">
+          <button
+            type="button"
+            class="enterprise-btn enterprise-btn-secondary"
+            (click)="closeDialog()">
+            Cancel
+          </button>
 
-      </h2>
-
-      <form>
-
-        <input
-          type="text"
-          name="name"
-          placeholder="Category Name"
-          [(ngModel)]="categoryForm.name">
-
+          <button
+            type="submit"
+            class="enterprise-btn enterprise-btn-primary">
+            {{ isEditMode ? 'Save' : 'Create' }}
+          </button>
+        </div>
       </form>
-
-      <div class="enterprise-dialog-footer">
-
-        <button
-          type="button"
-          class="
-          enterprise-btn 
-          enterprise-btn-secondary"
-          (click)="closeDialog()">
-
-          Cancel
-
-        </button>
-
-        <button
-          type="button"
-          class="
-          enterprise-btn 
-          enterprise-btn-primary"
-          (click)="saveCategory()">
-
-          {{
-            isEditMode
-              ? 'Save'
-              : 'Create'
-          }}
-
-        </button>
-
-      </div>
-
     </div>
-
   </div>
+
 
 </div>

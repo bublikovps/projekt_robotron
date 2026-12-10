@@ -378,6 +378,7 @@
 }
 
 .enterprise-form-grid input,
+.enterprise-form-grid select,
 .enterprise-form-grid textarea {
 
   width: 100%;

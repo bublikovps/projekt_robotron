@@ -1,176 +1,50 @@
 <div class="dashboard-container">
-
   <section class="workspace-header">
-
     <div>
-
-      <h1>
-
-        Arbeitsbereich
-
-      </h1>
-
-      <p>
-
-        Angemeldet als
-
-        <strong>
-
-          {{ login }}
-
-        </strong>
-
-      </p>
-
+      <h1>Arbeitsbereich</h1>
+      <p>Angemeldet als <strong>{{ login }}</strong></p>
     </div>
-
-    <div class="role-box">
-
-      {{ getRoleDisplayName() }}
-
-    </div>
-
+    <div class="role-box">{{ getRoleDisplayName() }}</div>
   </section>
 
   <section class="dashboard-section">
-
     <div class="section-header">
-
-      <h2>
-
-        Schnellzugriff
-
-      </h2>
-
+      <h2>Schnellzugriff</h2>
     </div>
 
     <div class="quick-access-grid">
-
-      <a
-        routerLink="/profile"
-        class="quick-card">
-
-        <h3>
-
-          Mein Profil
-
-        </h3>
-
-        <p>
-
-          Persönliche Daten,
-          Sicherheitseinstellungen
-          und Kontoverwaltung.
-
-        </p>
-
+      <a routerLink="/profile" class="quick-card">
+        <h3>Mein Profil</h3>
+        <p>Persönliche Daten, Sicherheitseinstellungen und Kontoverwaltung.</p>
       </a>
 
-      <a
-        *ngIf="
-          hasRole('ROLE_CUSTOMER')
-        "
-        routerLink="/customer-portal"
-        class="quick-card">
+      @if (role === 'ROLE_CUSTOMER') {
+        <a routerLink="/customer-portal" class="quick-card">
+          <h3>Kundenbereich</h3>
+          <p>Bestellungen, Rechnungen, Lieferscheine und Kundenkonto.</p>
+        </a>
+      }
 
-        <h3>
+      @if (hasAnyPermission(['PRODUCT_READ', 'CATEGORY_READ', 'ORDER_READ', 'INVOICE_READ', 'REPORT_VIEW'])) {
+        <a routerLink="/business-management" class="quick-card">
+          <h3>Business Management</h3>
+          <p>Produkte, Kategorien, Lagerbestand, Aufträge und Berichte.</p>
+        </a>
+      }
 
-          Kundenbereich
+      @if (hasAnyPermission(['EMPLOYEE_READ', 'DEVICE_READ', 'LICENSE_READ', 'CONTRACT_READ', 'DEPARTMENT_READ'])) {
+        <a routerLink="/asset-management" class="quick-card">
+          <h3>Asset Management</h3>
+          <p>Mitarbeiter, Verträge, Geräte, Softwarelizenzen und Inventar.</p>
+        </a>
+      }
 
-        </h3>
-
-        <p>
-
-          Bestellungen,
-          Rechnungen,
-          Lieferscheine
-          und Kundenkonto.
-
-        </p>
-
-      </a>
-
-      <a
-        *ngIf="
-          hasRole('ROLE_MANAGER')
-          ||
-          hasRole('ROLE_DIRECTOR')
-        "
-        routerLink="/business-management"
-        class="quick-card">
-
-        <h3>
-
-          Business Management
-
-        </h3>
-
-        <p>
-
-          Produkte,
-          Kategorien,
-          Lagerbestand
-          und Prozesse.
-
-        </p>
-
-      </a>
-
-      <a
-        *ngIf="
-          hasRole('ROLE_ADMIN')
-          ||
-          hasRole('ROLE_DIRECTOR')
-        "
-        routerLink="/admin"
-        class="quick-card">
-
-        <h3>
-
-          Administration
-
-        </h3>
-
-        <p>
-
-          Benutzer,
-          Rollen und
-          Berechtigungen.
-
-        </p>
-
-      </a>
-
-      <a
-        *ngIf="
-          hasRole('ROLE_ADMIN')
-          ||
-          hasRole('ROLE_DIRECTOR')
-        "
-        routerLink="/asset-management"
-        class="quick-card">
-
-        <h3>
-
-          Asset Management
-
-        </h3>
-
-        <p>
-
-          Geräte,
-          Lizenzen,
-          Mitarbeiter
-          und Verträge.
-
-        </p>
-
-      </a>
-
+      @if (hasAnyPermission(['USER_READ', 'AUDIT_VIEW'])) {
+        <a routerLink="/admin" class="quick-card">
+          <h3>Administration</h3>
+          <p>Benutzer, Rollen, Berechtigungen, Audit-Log und Identity Management.</p>
+        </a>
+      }
     </div>
-
   </section>
-
-  
-
 </div>

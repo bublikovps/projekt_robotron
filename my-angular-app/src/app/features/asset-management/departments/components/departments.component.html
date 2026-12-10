@@ -1,347 +1,175 @@
 <div class="enterprise-page">
-
   <div class="report-toolbar">
+    <input
+      type="text"
+      class="enterprise-search report-search"
+      placeholder="Search departments..."
+      [(ngModel)]="searchTerm"
+      (input)="applyFilters()">
 
-  <input
-    type="text"
-    class="
-      enterprise-search
-      report-search
-    "
-    placeholder="Search departments..."
-    [(ngModel)]="searchTerm"
-    (input)="applyFilters()">
-
-  <div
-    class="enterprise-toolbar-right">
-
-    <div
-      class="enterprise-dropdown">
-
-      <button
-        type="button"
-        class="enterprise-dropdown-trigger"
-        (click)="toggleExportMenu()">
-
-        <span
-          class="enterprise-dropdown-label">
-
-          Export
-
-        </span>
-
-        <span
-          class="enterprise-dropdown-arrow">
-
-          ▼
-
-        </span>
-
-      </button>
-
-      <div
-        *ngIf="exportMenuOpen"
-        class="enterprise-dropdown-menu">
-
-        <button
-          type="button"
-          (click)="exportAs('csv')">
-
-          CSV
-
+    <div class="enterprise-toolbar-right">
+      <div class="enterprise-dropdown">
+        <button type="button" class="enterprise-dropdown-trigger" (click)="toggleExportMenu()">
+          <span class="enterprise-dropdown-label">Export</span>
+          <span class="enterprise-dropdown-arrow">▼</span>
         </button>
 
-        <button
-          type="button"
-          (click)="exportAs('excel')">
-
-          Excel
-
-        </button>
-
-        <button
-          type="button"
-          (click)="exportAs('pdf')">
-
-          PDF
-
-        </button>
-
+        <div *ngIf="exportMenuOpen" class="enterprise-dropdown-menu">
+          <button type="button" (click)="exportAs('csv')">CSV</button>
+          <button type="button" (click)="exportAs('excel')">Excel</button>
+          <button type="button" (click)="exportAs('pdf')">PDF</button>
+        </div>
       </div>
 
+      <button
+        *ngIf="hasPermission('DEPARTMENT_CREATE')"
+        class="enterprise-btn enterprise-btn-primary"
+        (click)="openCreateDialog()">
+        + Department
+      </button>
     </div>
-
-    <button
-      class="
-        enterprise-btn
-        enterprise-btn-primary
-      "
-      (click)="openCreateDialog()">
-
-      + Department
-
-    </button>
-
   </div>
 
-</div>
+  <div class="table-header">
+    <div class="table-info">{{ filteredDepartments.length }} departments found</div>
 
-  <div
-    class="table-info">
-
-    {{ filteredDepartments.length }}
-    departments found
-
+    <div class="filter-group">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'active'"
+        (click)="setStatusFilter('active')">
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'archived'"
+        (click)="setStatusFilter('archived')">
+        Archived
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'all'"
+        (click)="setStatusFilter('all')">
+        All
+      </button>
+    </div>
   </div>
 
-  <div
-    *ngIf="successMessage"
-    class="success-message">
+  <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
+  <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
 
-    {{ successMessage }}
-
-  </div>
-
-  <div
-    *ngIf="errorMessage"
-    class="error-message">
-
-    {{ errorMessage }}
-
-  </div>
-
-  <div
-    class="enterprise-table-card">
-
-    <table
-      class="enterprise-table">
-
+  <div class="enterprise-table-card">
+    <table class="enterprise-table">
       <thead>
-
-      <tr>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('departmentCode')">
-
-          Code
-          {{ getSortIcon('departmentCode') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('name')">
-
-          Name
-          {{ getSortIcon('name') }}
-
-        </th>
-
-        <th
-          class="sortable-column"
-          (click)="sortBy('description')">
-
-          Description
-          {{ getSortIcon('description') }}
-
-        </th>
-
-        <th>
-
-          Actions
-
-        </th>
-
-      </tr>
-
+        <tr>
+          <th class="sortable-column" (click)="sortBy('departmentCode')">Code {{ getSortIcon('departmentCode') }}</th>
+          <th class="sortable-column" (click)="sortBy('name')">Name {{ getSortIcon('name') }}</th>
+          <th class="sortable-column" (click)="sortBy('description')">Description {{ getSortIcon('description') }}</th>
+          <th>Status</th>
+          <th class="actions-cell">Actions</th>
+        </tr>
       </thead>
 
       <tbody>
-
-      <tr
-        *ngFor="
-          let department
-          of sortedDepartments
-        ">
-
-        <td>
-
-          {{ department.departmentCode }}
-
-        </td>
-
-        <td>
-
-          {{ department.name }}
-
-        </td>
-
-        <td>
-
-          {{ department.description }}
-
-        </td>
-
-        <td
-          class="actions-cell">
-
-          <div
-            class="enterprise-actions">
-
-            <button
-              class="
-                enterprise-btn
-                enterprise-btn-secondary
-                enterprise-actions-button
-              "
-              (click)="toggleMenu(department.id)">
-
-              ⋮
-
-            </button>
-
-            <div
-              *ngIf="
-                openMenuId === department.id
-              "
-              class="
-                enterprise-actions-menu
-              ">
-
+        <tr *ngFor="let department of sortedDepartments">
+          <td>{{ department.departmentCode }}</td>
+          <td><strong>{{ department.name }}</strong></td>
+          <td>{{ department.description }}</td>
+          <td>
+            <span
+              class="enterprise-badge"
+              [ngClass]="{
+                'enterprise-badge-success': department.active,
+                'enterprise-badge-danger': !department.active
+              }">
+              {{ department.active ? 'Active' : 'Archived' }}
+            </span>
+          </td>
+          <td class="actions-cell">
+            <div class="enterprise-actions">
               <button
-                (click)="editDepartment(department)">
-
-                Edit
-
+                type="button"
+                class="enterprise-btn enterprise-btn-secondary enterprise-actions-button"
+                (click)="toggleMenu(department.id)">
+                ⋮
               </button>
 
-              <button
-                (click)="archiveDepartment(department)">
-
-                Archive
-
-              </button>
-
+              <div *ngIf="openMenuId === department.id" class="enterprise-actions-menu">
+                <button
+                  type="button"
+                  *ngIf="department.active && hasPermission('DEPARTMENT_EDIT')"
+                  (click)="editDepartment(department)">
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  *ngIf="department.active && hasPermission('DEPARTMENT_ARCHIVE')"
+                  (click)="archiveDepartment(department)">
+                  Archive
+                </button>
+                <button
+                  type="button"
+                  *ngIf="!department.active && hasPermission('DEPARTMENT_RESTORE')"
+                  (click)="restoreDepartment(department)">
+                  Restore
+                </button>
+              </div>
             </div>
-
-          </div>
-
-        </td>
-
-      </tr>
-
+          </td>
+        </tr>
       </tbody>
-
     </table>
 
-    <div
-      *ngIf="
-        filteredDepartments.length === 0
-      "
-      class="empty-state">
-
+    <div *ngIf="filteredDepartments.length === 0" class="empty-state">
       <div>
-
-        <h3>
-
-          No departments found
-
-        </h3>
-
-        <p>
-
-          Try changing the search
-          criteria.
-
-        </p>
-
+        <h3>No departments found</h3>
+        <p>Try changing the search criteria.</p>
       </div>
-
     </div>
-
   </div>
 
-  <div
-    *ngIf="showDialog"
-    class="enterprise-dialog-overlay">
+  <div *ngIf="showDialog" class="enterprise-dialog-overlay">
+    <div class="enterprise-dialog">
+      <h2>{{ isEditMode ? 'Edit Department' : 'New Department' }}</h2>
 
-    <div
-      class="enterprise-dialog">
+      <form class="enterprise-form-grid" (ngSubmit)="saveDepartment()">
+        <div class="form-field">
+          <label>Department Code *</label>
+          <input
+            type="text"
+            placeholder="e.g. DEP-IT"
+            [(ngModel)]="departmentForm.departmentCode"
+            name="departmentCode">
+        </div>
 
-      <h2>
+        <div class="form-field">
+          <label>Department Name *</label>
+          <input
+            type="text"
+            placeholder="e.g. IT Infrastructure"
+            [(ngModel)]="departmentForm.name"
+            name="name">
+        </div>
 
-        {{ isEditMode
-          ? 'Edit Department'
-          : 'New Department' }}
-
-      </h2>
-
-      <form
-        class="enterprise-form-grid"
-        (ngSubmit)="saveDepartment()">
-
-        <input
-          type="text"
-          placeholder="Department Code"
-          [(ngModel)]="
-            departmentForm.departmentCode
-          "
-          name="departmentCode">
-
-        <input
-          type="text"
-          placeholder="Department Name"
-          [(ngModel)]="
-            departmentForm.name
-          "
-          name="name">
-
-        <textarea
-          rows="4"
-          placeholder="Description"
-          [(ngModel)]="
-            departmentForm.description
-          "
-          name="description">
-
-        </textarea>
-
+        <div class="form-field form-field-full">
+          <label>Description (optional)</label>
+          <textarea
+            rows="4"
+            placeholder="Responsibilities, location or cost center notes..."
+            [(ngModel)]="departmentForm.description"
+            name="description"></textarea>
+        </div>
       </form>
 
-      <div
-        class="enterprise-dialog-footer">
-
-        <button
-          type="button"
-          class="
-            enterprise-btn
-            enterprise-btn-secondary
-          "
-          (click)="closeDialog()">
-
-          Cancel
-
+      <div class="enterprise-dialog-footer">
+        <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeDialog()">Cancel</button>
+        <button type="submit" class="enterprise-btn enterprise-btn-primary" (click)="saveDepartment()">
+          {{ isEditMode ? 'Save' : 'Create' }}
         </button>
-
-        <button
-          type="submit"
-          class="
-            enterprise-btn
-            enterprise-btn-primary
-          "
-          (click)="saveDepartment()">
-
-          {{ isEditMode
-            ? 'Save'
-            : 'Create' }}
-
-        </button>
-
       </div>
-
     </div>
-
   </div>
-
 </div>

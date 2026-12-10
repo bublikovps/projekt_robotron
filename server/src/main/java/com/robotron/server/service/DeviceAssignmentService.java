@@ -10,11 +10,13 @@ import com.robotron.server.model.DeviceAssignment;
 import com.robotron.server.model.Employee;
 import com.robotron.server.model.User;
 import com.robotron.server.model.enums.DeviceAssignmentStatus;
+import com.robotron.server.model.enums.DeviceStatus;
 import com.robotron.server.repository.DeviceAssignmentRepository;
 import com.robotron.server.repository.DeviceRepository;
 import com.robotron.server.repository.EmployeeRepository;
 import com.robotron.server.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,104 +33,84 @@ public class DeviceAssignmentService {
             DeviceAssignmentRepository deviceAssignmentRepository,
             DeviceRepository deviceRepository,
             EmployeeRepository employeeRepository,
-            UserRepository userRepository) {
-
+            UserRepository userRepository
+    ) {
         this.deviceAssignmentRepository = deviceAssignmentRepository;
         this.deviceRepository = deviceRepository;
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
     }
 
-    public DeviceAssignmentResponse createAssignment(
-            DeviceAssignmentCreateRequest request) {
+    @Transactional
+    public DeviceAssignmentResponse createAssignment(DeviceAssignmentCreateRequest request) {
+        Device device = deviceRepository.findById(request.getDeviceId())
+                .orElseThrow(() -> new NotFoundException("Gerät nicht gefunden!"));
 
-        Device device = deviceRepository.findById(
-                        request.getDeviceId())
-                .orElseThrow(() ->
-                        new NotFoundException("Device not found"));
-
-        Employee employee = employeeRepository.findById(
-                        request.getEmployeeId())
-                .orElseThrow(() ->
-                        new NotFoundException("Employee not found"));
-
-        User assignedBy = userRepository.findById(
-                        request.getAssignedByUserId())
-                .orElseThrow(() ->
-                        new NotFoundException("User not found"));
-
-        boolean alreadyAssigned =
-                deviceAssignmentRepository.existsByDeviceAndStatus(
-                        device,
-                        DeviceAssignmentStatus.ACTIVE);
-
-        if (alreadyAssigned) {
-            throw new BusinessException(
-                    "Device is already assigned");
+        if (!device.isActive()) {
+            throw new BusinessException("Ein archiviertes Gerät kann nicht zugewiesen werden.");
         }
 
-        DeviceAssignment assignment =
-                new DeviceAssignment();
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() -> new NotFoundException("Mitarbeiter nicht gefunden!"));
 
+        if (!employee.isActive()) {
+            throw new BusinessException("Einem archivierten Mitarbeiter kann kein Gerät zugewiesen werden.");
+        }
+
+        User assignedBy = userRepository.findById(request.getAssignedByUserId())
+                .orElseThrow(() -> new NotFoundException("Benutzer nicht gefunden!"));
+
+        if (deviceAssignmentRepository.existsByDeviceAndStatus(device, DeviceAssignmentStatus.ACTIVE)) {
+            throw new BusinessException("Das Gerät ist bereits einem Mitarbeiter zugewiesen!");
+        }
+
+        DeviceAssignment assignment = new DeviceAssignment();
         assignment.setDevice(device);
         assignment.setEmployee(employee);
         assignment.setAssignedBy(assignedBy);
-
         assignment.setAssignedDate(LocalDate.now());
+        assignment.setExpectedReturnDate(request.getExpectedReturnDate());
+        assignment.setStatus(DeviceAssignmentStatus.ACTIVE);
+        assignment.setNotes(request.getNotes());
 
-        assignment.setExpectedReturnDate(
-                request.getExpectedReturnDate());
+        device.setStatus(DeviceStatus.ASSIGNED);
+        deviceRepository.save(device);
 
-        assignment.setStatus(
-                DeviceAssignmentStatus.ACTIVE);
-
-        assignment.setNotes(
-                request.getNotes());
-
-        DeviceAssignment saved =
-                deviceAssignmentRepository.save(
-                        assignment);
-
+        DeviceAssignment saved = deviceAssignmentRepository.save(assignment);
         return DeviceAssignmentMapper.toResponse(saved);
     }
 
-    public DeviceAssignmentResponse returnDevice(
-            Long assignmentId) {
+    @Transactional
+    public DeviceAssignmentResponse returnDevice(Long assignmentId) {
+        DeviceAssignment assignment = deviceAssignmentRepository.findById(assignmentId)
+                .orElseThrow(() -> new NotFoundException("Zuweisung nicht gefunden!"));
 
-        DeviceAssignment assignment =
-                deviceAssignmentRepository.findById(
-                                assignmentId)
-                        .orElseThrow(() ->
-                                new NotFoundException(
-                                        "Assignment not found"));
+        if (assignment.getStatus() == DeviceAssignmentStatus.RETURNED) {
+            throw new BusinessException("Das Gerät wurde bereits zurückgegeben.");
+        }
 
-        assignment.setReturnedDate(
-                LocalDate.now());
+        assignment.setReturnedDate(LocalDate.now());
+        assignment.setStatus(DeviceAssignmentStatus.RETURNED);
 
-        assignment.setStatus(
-                DeviceAssignmentStatus.RETURNED);
+        Device device = assignment.getDevice();
+        if (device != null) {
+            device.setStatus(DeviceStatus.IN_STOCK);
+            deviceRepository.save(device);
+        }
 
-        DeviceAssignment saved =
-                deviceAssignmentRepository.save(
-                        assignment);
-
+        DeviceAssignment saved = deviceAssignmentRepository.save(assignment);
         return DeviceAssignmentMapper.toResponse(saved);
     }
 
     public List<DeviceAssignmentResponse> getAllAssignments() {
-
-        return deviceAssignmentRepository
-                .findAll()
+        return deviceAssignmentRepository.findAll()
                 .stream()
                 .map(DeviceAssignmentMapper::toResponse)
                 .toList();
     }
 
     public List<DeviceAssignmentResponse> getActiveAssignments() {
-
-        return deviceAssignmentRepository
-                .findByStatus(
-                        DeviceAssignmentStatus.ACTIVE)
+        return deviceAssignmentRepository.findByStatus(DeviceAssignmentStatus.ACTIVE)
                 .stream()
                 .map(DeviceAssignmentMapper::toResponse)
                 .toList();
