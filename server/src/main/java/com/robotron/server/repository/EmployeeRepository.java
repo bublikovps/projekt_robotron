@@ -4,15 +4,19 @@ import com.robotron.server.model.Employee;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
-public interface EmployeeRepository
-        extends JpaRepository<Employee, Long> {
+public interface EmployeeRepository extends JpaRepository<Employee, Long> {
 
     List<Employee> findByActiveTrue();
 
-    boolean existsByEmployeeNumberIgnoreCase(
-            String employeeNumber);
+    List<Employee> findByActiveFalse();
 
-    boolean existsByEmailIgnoreCase(
-            String email);
+    Optional<Employee> findByUserId(Long userId);
+
+    boolean existsByEmployeeNumberIgnoreCase(String employeeNumber);
+
+    boolean existsByEmailIgnoreCase(String email);
+
+    boolean existsByDepartmentIdAndActiveTrue(Long departmentId);
 }

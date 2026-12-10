@@ -3,35 +3,24 @@ package com.robotron.server.dto.softwarelicense;
 import com.robotron.server.model.enums.LicenseType;
 
 import java.time.LocalDate;
+import java.util.List;
 
 public class SoftwareLicenseResponse {
 
     private Long id;
-
     private String licenseNumber;
-
     private String softwareName;
-
     private String vendor;
-
     private String licenseKey;
-
     private LicenseType licenseType;
-
     private Integer quantity;
-
     private Integer usedQuantity;
-
     private Integer availableQuantity;
-
+    private List<String> assignedEmployees;
     private LocalDate purchaseDate;
-
     private LocalDate expirationDate;
-
     private String status;
-
     private boolean active;
-
     private String notes;
 
     public SoftwareLicenseResponse() {
@@ -107,6 +96,14 @@ public class SoftwareLicenseResponse {
 
     public void setAvailableQuantity(Integer availableQuantity) {
         this.availableQuantity = availableQuantity;
+    }
+
+    public List<String> getAssignedEmployees() {
+        return assignedEmployees;
+    }
+
+    public void setAssignedEmployees(List<String> assignedEmployees) {
+        this.assignedEmployees = assignedEmployees;
     }
 
     public LocalDate getPurchaseDate() {

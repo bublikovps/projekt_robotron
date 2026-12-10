@@ -15,6 +15,7 @@ import com.robotron.server.repository.LicenseAssignmentRepository;
 import com.robotron.server.repository.SoftwareLicenseRepository;
 import com.robotron.server.repository.UserRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -31,137 +32,93 @@ public class LicenseAssignmentService {
             LicenseAssignmentRepository assignmentRepository,
             SoftwareLicenseRepository licenseRepository,
             EmployeeRepository employeeRepository,
-            UserRepository userRepository) {
-
+            UserRepository userRepository
+    ) {
         this.assignmentRepository = assignmentRepository;
         this.licenseRepository = licenseRepository;
         this.employeeRepository = employeeRepository;
         this.userRepository = userRepository;
     }
 
-    public LicenseAssignmentResponse createAssignment(
-            LicenseAssignmentCreateRequest request) {
+    @Transactional
+    public LicenseAssignmentResponse createAssignment(LicenseAssignmentCreateRequest request) {
+        Employee employee = employeeRepository.findById(request.getEmployeeId())
+                .orElseThrow(() -> new NotFoundException("Mitarbeiter nicht gefunden!"));
 
-        Employee employee =
-                employeeRepository.findById(
-                                request.getEmployeeId())
-                        .orElseThrow(() ->
-                                new NotFoundException(
-                                        "Employee not found"));
-
-        SoftwareLicense license =
-                licenseRepository.findById(
-                                request.getLicenseId())
-                        .orElseThrow(() ->
-                                new NotFoundException(
-                                        "License not found"));
-
-        User assignedBy =
-                userRepository.findById(
-                                request.getAssignedByUserId())
-                        .orElseThrow(() ->
-                                new NotFoundException(
-                                        "User not found"));
-
-        if (license.getUsedQuantity()
-                >= license.getQuantity()) {
-
-            throw new BusinessException(
-                    "No available licenses remaining");
+        if (!employee.isActive()) {
+            throw new BusinessException("Einem archivierten Mitarbeiter kann keine Lizenz zugewiesen werden.");
         }
 
-        LicenseAssignment assignment =
-                new LicenseAssignment();
+        SoftwareLicense license = licenseRepository.findById(request.getLicenseId())
+                .orElseThrow(() -> new NotFoundException("Softwarelizenz nicht gefunden!"));
 
+        if (!license.isActive()) {
+            throw new BusinessException("Eine archivierte Softwarelizenz kann nicht zugewiesen werden.");
+        }
+
+        User assignedBy = userRepository.findById(request.getAssignedByUserId())
+                .orElseThrow(() -> new NotFoundException("Benutzer nicht gefunden!"));
+
+        if (assignmentRepository.existsByEmployeeAndLicenseAndStatus(employee, license, LicenseAssignmentStatus.ACTIVE)) {
+            throw new BusinessException("Dieser Mitarbeiter besitzt diese Lizenz bereits!");
+        }
+
+        long realUsed = assignmentRepository.countByLicenseAndStatus(license, LicenseAssignmentStatus.ACTIVE);
+        int totalQty = license.getQuantity() != null ? license.getQuantity() : 0;
+
+        if (realUsed >= totalQty) {
+            throw new BusinessException("Keine freien Lizenzplätze mehr verfügbar!");
+        }
+
+        LicenseAssignment assignment = new LicenseAssignment();
         assignment.setEmployee(employee);
         assignment.setLicense(license);
         assignment.setAssignedBy(assignedBy);
+        assignment.setAssignedDate(LocalDate.now());
+        assignment.setExpirationDate(request.getExpirationDate());
+        assignment.setStatus(LicenseAssignmentStatus.ACTIVE);
+        assignment.setNotes(request.getNotes());
 
-        assignment.setAssignedDate(
-                LocalDate.now());
-
-        assignment.setExpirationDate(
-                request.getExpirationDate());
-
-        assignment.setStatus(
-                LicenseAssignmentStatus.ACTIVE);
-
-        assignment.setNotes(
-                request.getNotes());
-
-        license.setUsedQuantity(
-                license.getUsedQuantity() + 1);
-
+        license.setUsedQuantity((int) realUsed + 1);
         licenseRepository.save(license);
 
-        LicenseAssignment saved =
-                assignmentRepository.save(
-                        assignment);
-
-        return LicenseAssignmentMapper
-                .toResponse(saved);
+        LicenseAssignment saved = assignmentRepository.save(assignment);
+        return LicenseAssignmentMapper.toResponse(saved);
     }
 
-    public LicenseAssignmentResponse revokeAssignment(
-            Long id) {
+    @Transactional
+    public LicenseAssignmentResponse revokeAssignment(Long id) {
+        LicenseAssignment assignment = assignmentRepository.findById(id)
+                .orElseThrow(() -> new NotFoundException("Lizenzzuweisung nicht gefunden!"));
 
-        LicenseAssignment assignment =
-                assignmentRepository.findById(id)
-                        .orElseThrow(() ->
-                                new NotFoundException(
-                                        "License assignment not found"));
-
-        if (assignment.getStatus()
-                == LicenseAssignmentStatus.REVOKED) {
-
-            throw new BusinessException(
-                    "Assignment already revoked");
+        if (assignment.getStatus() == LicenseAssignmentStatus.REVOKED) {
+            throw new BusinessException("Diese Lizenz wurde bereits entzogen.");
         }
 
-        assignment.setStatus(
-                LicenseAssignmentStatus.REVOKED);
+        assignment.setStatus(LicenseAssignmentStatus.REVOKED);
+        assignment.setRevokedDate(LocalDate.now());
 
-        assignment.setRevokedDate(
-                LocalDate.now());
+        LicenseAssignment saved = assignmentRepository.save(assignment);
 
-        SoftwareLicense license =
-                assignment.getLicense();
+        SoftwareLicense license = assignment.getLicense();
+        long remainingActive = assignmentRepository.countByLicenseAndStatus(license, LicenseAssignmentStatus.ACTIVE);
+        license.setUsedQuantity((int) remainingActive);
+        licenseRepository.save(license);
 
-        if (license.getUsedQuantity() > 0) {
-
-            license.setUsedQuantity(
-                    license.getUsedQuantity() - 1);
-
-            licenseRepository.save(license);
-        }
-
-        LicenseAssignment saved =
-                assignmentRepository.save(
-                        assignment);
-
-        return LicenseAssignmentMapper
-                .toResponse(saved);
+        return LicenseAssignmentMapper.toResponse(saved);
     }
 
-    public List<LicenseAssignmentResponse>
-    getAllAssignments() {
-
+    public List<LicenseAssignmentResponse> getAllAssignments() {
         return assignmentRepository.findAll()
                 .stream()
-                .map(
-                        LicenseAssignmentMapper::toResponse)
+                .map(LicenseAssignmentMapper::toResponse)
                 .toList();
     }
 
-    public List<LicenseAssignmentResponse>
-    getActiveAssignments() {
-
-        return assignmentRepository
-                .findByStatus(
-                        LicenseAssignmentStatus.ACTIVE)
+    public List<LicenseAssignmentResponse> getActiveAssignments() {
+        return assignmentRepository.findByStatus(LicenseAssignmentStatus.ACTIVE)
                 .stream()
-                .map(
-                        LicenseAssignmentMapper::toResponse)
+                .map(LicenseAssignmentMapper::toResponse)
                 .toList();
     }
 }

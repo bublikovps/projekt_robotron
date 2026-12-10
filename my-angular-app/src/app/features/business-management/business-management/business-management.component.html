@@ -1,243 +1,135 @@
 <div class="business-container page-content">
+  <app-breadcrumb [items]="breadcrumbItems"></app-breadcrumb>
 
   <div class="workspace-header">
-
-    <h1>
-
-      Business Management
-
-    </h1>
-
+    <h1>Business Management</h1>
   </div>
 
   <div class="workspace-tabs">
+    @if (canViewMasterData()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'master-data'"
+        (click)="selectArea('master-data')">
+        Master Data
+      </button>
+    }
 
-    <button
-      class="workspace-tab"
-      [class.active]="
-        selectedArea === 'master-data'
-      "
-      (click)="selectArea('master-data')">
+    @if (canViewSales()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'sales'"
+        (click)="selectArea('sales')">
+        Sales
+      </button>
+    }
 
-      Master Data
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="
-        selectedArea === 'sales'
-      "
-      (click)="selectArea('sales')">
-
-      Sales
-
-    </button>
-
-    <button
-      class="workspace-tab"
-      [class.active]="
-        selectedArea === 'analytics'
-      "
-      (click)="selectArea('analytics')">
-
-      Analytics
-
-    </button>
-
+    @if (canViewAnalytics()) {
+      <button
+        type="button"
+        class="workspace-tab"
+        [class.active]="selectedArea === 'analytics'"
+        (click)="selectArea('analytics')">
+        Analytics
+      </button>
+    }
   </div>
 
-  @if (
-    selectedArea === 'master-data'
-  ) {
-
+  @if (selectedArea === 'master-data') {
     <div class="module-tabs">
+      @if (hasPermission('CATEGORY_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'categories'"
+          (click)="selectModule('categories')">
+          Categories
+        </button>
+      }
 
-      <button
-        class="module-tab"
-        [class.active]="
-          selectedModule === 'categories'
-        "
-        (click)="
-          selectModule('categories')
-        ">
-
-        Categories
-
-      </button>
-
-      <button
-        class="module-tab"
-        [class.active]="
-          selectedModule === 'products'
-        "
-        (click)="
-          selectModule('products')
-        ">
-
-        Products
-
-      </button>
-
+      @if (hasPermission('PRODUCT_READ')) {
+        <button
+          type="button"
+          class="module-tab"
+          [class.active]="selectedModule === 'products'"
+          (click)="selectModule('products')">
+          Products
+        </button>
+      }
     </div>
-
   }
 
-  @if (
-    selectedArea === 'sales'
-  ) {
-
+  @if (selectedArea === 'sales' && canViewSales()) {
     <div class="module-tabs">
-
       <button
+        type="button"
         class="module-tab"
-        [class.active]="
-          selectedModule === 'orders'
-        "
-        (click)="
-          selectModule('orders')
-        ">
-
+        [class.active]="selectedModule === 'orders'"
+        (click)="selectModule('orders')">
         Orders
-
       </button>
-
     </div>
-
   }
 
-  @if (
-    selectedArea === 'analytics'
-  ) {
-
+  @if (selectedArea === 'analytics' && canViewAnalytics()) {
     <div class="module-tabs">
-
       <button
+        type="button"
         class="module-tab"
-        [class.active]="
-          selectedModule === 'inventory-value'
-        "
-        (click)="
-          selectModule(
-            'inventory-value'
-          )
-        ">
-
+        [class.active]="selectedModule === 'inventory-value'"
+        (click)="selectModule('inventory-value')">
         Inventory Value
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
-        [class.active]="
-          selectedModule === 'low-stock'
-        "
-        (click)="
-          selectModule(
-            'low-stock'
-          )
-        ">
-
+        [class.active]="selectedModule === 'low-stock'"
+        (click)="selectModule('low-stock')">
         Low Stock
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
-        [class.active]="
-          selectedModule === 'product-margin'
-        "
-        (click)="
-          selectModule(
-            'product-margin'
-          )
-        ">
-
+        [class.active]="selectedModule === 'product-margin'"
+        (click)="selectModule('product-margin')">
         Product Margin
-
       </button>
 
       <button
+        type="button"
         class="module-tab"
-        [class.active]="
-          selectedModule === 'supplier-inventory'
-        "
-        (click)="
-          selectModule(
-            'supplier-inventory'
-          )
-        ">
-
+        [class.active]="selectedModule === 'supplier-inventory'"
+        (click)="selectModule('supplier-inventory')">
         Supplier Inventory
-
       </button>
-
     </div>
-
   }
-
-  <app-breadcrumb
-    [items]="breadcrumbItems">
-  </app-breadcrumb>
 
   <div class="workspace-content">
-
-    @if (
-      selectedModule === 'categories'
-    ) {
-
+    @if (selectedModule === 'categories') {
       <app-categories />
-
     }
-
-    @if (
-      selectedModule === 'products'
-    ) {
-
+    @if (selectedModule === 'products') {
       <app-products />
-
     }
-
-    @if (
-      selectedModule === 'orders'
-    ) {
-
+    @if (selectedModule === 'orders') {
       <app-orders />
-
     }
-
-    @if (
-      selectedModule === 'inventory-value'
-    ) {
-
+    @if (selectedModule === 'inventory-value') {
       <app-inventory-value />
-
     }
-
-    @if (
-      selectedModule === 'low-stock'
-    ) {
-
+    @if (selectedModule === 'low-stock') {
       <app-low-stock />
-
     }
-
-    @if (
-      selectedModule === 'product-margin'
-    ) {
-
+    @if (selectedModule === 'product-margin') {
       <app-product-margin />
-
     }
-
-    @if (
-      selectedModule === 'supplier-inventory'
-    ) {
-
+    @if (selectedModule === 'supplier-inventory') {
       <app-supplier-inventory />
-
     }
-
   </div>
-
 </div>

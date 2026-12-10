@@ -8,21 +8,17 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface LicenseAssignmentRepository
-        extends JpaRepository<LicenseAssignment, Long> {
+public interface LicenseAssignmentRepository extends JpaRepository<LicenseAssignment, Long> {
 
-    List<LicenseAssignment> findByStatus(
-            LicenseAssignmentStatus status);
+    List<LicenseAssignment> findByStatus(LicenseAssignmentStatus status);
 
-    List<LicenseAssignment> findByEmployeeId(
-            Long employeeId);
+    List<LicenseAssignment> findByEmployeeId(Long employeeId);
 
-    long countByLicenseAndStatus(
-            SoftwareLicense license,
-            LicenseAssignmentStatus status);
+    List<LicenseAssignment> findByLicenseIdAndStatus(Long licenseId, LicenseAssignmentStatus status);
 
-    boolean existsByEmployeeAndStatus(
-        Employee employee,
-        LicenseAssignmentStatus status);
+    long countByLicenseAndStatus(SoftwareLicense license, LicenseAssignmentStatus status);
 
+    boolean existsByEmployeeAndLicenseAndStatus(Employee employee, SoftwareLicense license, LicenseAssignmentStatus status);
+
+    boolean existsByEmployeeAndStatus(Employee employee, LicenseAssignmentStatus status);
 }

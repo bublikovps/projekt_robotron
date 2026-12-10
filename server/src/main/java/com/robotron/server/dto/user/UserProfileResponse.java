@@ -1,37 +1,26 @@
 package com.robotron.server.dto.user;
 
+import com.robotron.server.dto.employee.EmployeeDetailsResponse;
 import com.robotron.server.model.enums.CustomerType;
 
-import java.time.LocalDateTime;
-
 import java.math.BigDecimal;
-
+import java.time.LocalDateTime;
 
 public class UserProfileResponse {
 
     private Long id;
-
     private String login;
-
     private String email;
-
     private CustomerType customerType;
-
     private String vorname;
-
     private String nachname;
-
     private BigDecimal accountBalance;
-
     private String companyName;
-
     private String ustIdnr;
-
     private String defaultShippingAddress;
-
     private LocalDateTime createdAt;
-
     private boolean passwordChangeRequired;
+    private EmployeeDetailsResponse employeeDetails;
 
     public UserProfileResponse() {
     }
@@ -64,9 +53,7 @@ public class UserProfileResponse {
         return customerType;
     }
 
-    public void setCustomerType(
-            CustomerType customerType
-    ) {
+    public void setCustomerType(CustomerType customerType) {
         this.customerType = customerType;
     }
 
@@ -74,9 +61,7 @@ public class UserProfileResponse {
         return vorname;
     }
 
-    public void setVorname(
-            String vorname
-    ) {
+    public void setVorname(String vorname) {
         this.vorname = vorname;
     }
 
@@ -84,9 +69,7 @@ public class UserProfileResponse {
         return nachname;
     }
 
-    public void setNachname(
-            String nachname
-    ) {
+    public void setNachname(String nachname) {
         this.nachname = nachname;
     }
 
@@ -94,20 +77,15 @@ public class UserProfileResponse {
         return accountBalance;
     }
 
-    public void setAccountBalance(
-            BigDecimal accountBalance
-    ) {
-        this.accountBalance =
-                accountBalance;
+    public void setAccountBalance(BigDecimal accountBalance) {
+        this.accountBalance = accountBalance;
     }
 
     public String getCompanyName() {
         return companyName;
     }
 
-    public void setCompanyName(
-            String companyName
-    ) {
+    public void setCompanyName(String companyName) {
         this.companyName = companyName;
     }
 
@@ -115,9 +93,7 @@ public class UserProfileResponse {
         return ustIdnr;
     }
 
-    public void setUstIdnr(
-            String ustIdnr
-    ) {
+    public void setUstIdnr(String ustIdnr) {
         this.ustIdnr = ustIdnr;
     }
 
@@ -125,20 +101,15 @@ public class UserProfileResponse {
         return defaultShippingAddress;
     }
 
-    public void setDefaultShippingAddress(
-            String defaultShippingAddress
-    ) {
-        this.defaultShippingAddress =
-                defaultShippingAddress;
+    public void setDefaultShippingAddress(String defaultShippingAddress) {
+        this.defaultShippingAddress = defaultShippingAddress;
     }
 
     public LocalDateTime getCreatedAt() {
         return createdAt;
     }
 
-    public void setCreatedAt(
-            LocalDateTime createdAt
-    ) {
+    public void setCreatedAt(LocalDateTime createdAt) {
         this.createdAt = createdAt;
     }
 
@@ -146,10 +117,15 @@ public class UserProfileResponse {
         return passwordChangeRequired;
     }
 
-    public void setPasswordChangeRequired(
-            boolean passwordChangeRequired
-    ) {
-        this.passwordChangeRequired =
-                passwordChangeRequired;
+    public void setPasswordChangeRequired(boolean passwordChangeRequired) {
+        this.passwordChangeRequired = passwordChangeRequired;
+    }
+
+    public EmployeeDetailsResponse getEmployeeDetails() {
+        return employeeDetails;
+    }
+
+    public void setEmployeeDetails(EmployeeDetailsResponse employeeDetails) {
+        this.employeeDetails = employeeDetails;
     }
 }

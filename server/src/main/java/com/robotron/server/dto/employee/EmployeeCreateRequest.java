@@ -10,7 +10,6 @@ public class EmployeeCreateRequest {
     @NotNull
     private Long departmentId;
 
-    @NotBlank
     private String employeeNumber;
 
     @NotBlank

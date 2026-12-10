@@ -1,7 +1,6 @@
 package com.robotron.server.model;
 
 import jakarta.persistence.*;
-
 import java.util.HashSet;
 import java.util.Set;
 
@@ -27,37 +26,18 @@ public class Role {
     )
     private Set<Permission> permissions = new HashSet<>();
 
-    public Role() {}
-
-    public Long getId() {
-        return id;
+    public Role() {
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
+    public Long getId() { return id; }
+    public void setId(Long id) { this.id = id; }
 
-    public String getName() {
-        return name;
-    }
+    public String getName() { return name; }
+    public void setName(String roleName) { this.name = roleName; }
 
-    public void setName(String roleName) {
-        this.name = roleName;
-    }
+    public String getDescription() { return description; }
+    public void setDescription(String roleDescription) { this.description = roleDescription; }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String roleDescription) {
-        this.description = roleDescription;
-    }
-
-    public Set<Permission> getPermissions() {
-        return permissions;
-    }
-
-    public void setPermissions(Set<Permission> permissions) {
-        this.permissions = permissions;
-    }
+    public Set<Permission> getPermissions() { return permissions; }
+    public void setPermissions(Set<Permission> permissions) { this.permissions = permissions; }
 }

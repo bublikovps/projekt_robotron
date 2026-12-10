@@ -65,10 +65,21 @@
   margin-top: 24px;
 }
 
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.form-field label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--enterprise-text);
+}
+
 .enterprise-dialog input {
   width: 100%;
   padding: 12px 14px;
-  margin-top: 16px;
   border: 1px solid var(--border-color);
   border-radius: 10px;
   font-size: 14px;
@@ -77,6 +88,7 @@
     border-color .2s ease,
     box-shadow .2s ease;
 }
+
 
 .enterprise-dialog input:focus {
   outline: none;

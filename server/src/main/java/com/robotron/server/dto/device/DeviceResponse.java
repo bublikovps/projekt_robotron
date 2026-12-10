@@ -8,29 +8,18 @@ import java.time.LocalDate;
 public class DeviceResponse {
 
     private Long id;
-
     private Long productId;
-
     private String productName;
-
     private String inventoryNumber;
-
     private String serialNumber;
-
     private String manufacturerAssetTag;
-
     private LocalDate purchaseDate;
-
     private BigDecimal purchasePrice;
-
     private LocalDate warrantyUntil;
-
     private DeviceStatus status;
-
+    private String assignedEmployeeName;
     private String location;
-
     private String notes;
-
     private boolean active;
 
     public DeviceResponse(
@@ -44,10 +33,11 @@ public class DeviceResponse {
             BigDecimal purchasePrice,
             LocalDate warrantyUntil,
             DeviceStatus status,
+            String assignedEmployeeName,
             String location,
             String notes,
-            boolean active) {
-
+            boolean active
+    ) {
         this.id = id;
         this.productId = productId;
         this.productName = productName;
@@ -58,6 +48,7 @@ public class DeviceResponse {
         this.purchasePrice = purchasePrice;
         this.warrantyUntil = warrantyUntil;
         this.status = status;
+        this.assignedEmployeeName = assignedEmployeeName;
         this.location = location;
         this.notes = notes;
         this.active = active;
@@ -101,6 +92,14 @@ public class DeviceResponse {
 
     public DeviceStatus getStatus() {
         return status;
+    }
+
+    public String getAssignedEmployeeName() {
+        return assignedEmployeeName;
+    }
+
+    public void setAssignedEmployeeName(String assignedEmployeeName) {
+        this.assignedEmployeeName = assignedEmployeeName;
     }
 
     public String getLocation() {

@@ -33,11 +33,44 @@
         </div>
       </div>
 
-      <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="openCreateDialog()">+ Employee</button>
+      <button
+        *ngIf="hasPermission('EMPLOYEE_CREATE')"
+        type="button"
+        class="enterprise-btn enterprise-btn-primary"
+        (click)="openCreateDialog()">
+        + Employee
+      </button>
     </div>
   </div>
 
-  <div class="table-info">{{ filteredEmployees.length }} employees found</div>
+  <div class="table-header">
+    <div class="table-info">{{ filteredEmployees.length }} employees found</div>
+
+    <div class="filter-group">
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'active'"
+        (click)="setStatusFilter('active')">
+        Active
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'archived'"
+        (click)="setStatusFilter('archived')">
+        Archived
+      </button>
+      <button
+        type="button"
+        class="filter-btn"
+        [class.active]="statusFilter === 'all'"
+        (click)="setStatusFilter('all')">
+        All
+      </button>
+    </div>
+  </div>
+
   <div *ngIf="successMessage" class="success-message">{{ successMessage }}</div>
   <div *ngIf="errorMessage" class="error-message">{{ errorMessage }}</div>
 
@@ -53,6 +86,7 @@
           <th class="col-hide-md">Login</th>
           <th class="col-hide-md">Role</th>
           <th>Account</th>
+          <th>Status</th>
           <th class="actions-cell">Actions</th>
         </tr>
       </thead>
@@ -70,6 +104,16 @@
             <span *ngIf="employee.accountCreated && !employee.passwordChangeRequired" class="account-status active">Active</span>
             <span *ngIf="employee.accountCreated && employee.passwordChangeRequired" class="account-status warning">Password Setup Required</span>
           </td>
+          <td>
+            <span
+              class="enterprise-badge"
+              [ngClass]="{
+                'enterprise-badge-success': employee.active,
+                'enterprise-badge-danger': !employee.active
+              }">
+              {{ employee.active ? 'Active' : 'Archived' }}
+            </span>
+          </td>
           <td class="actions-cell">
             <div class="enterprise-actions">
               <button
@@ -80,9 +124,30 @@
               </button>
               <div *ngIf="openMenuId === employee.id" class="enterprise-actions-menu">
                 <button type="button" (click)="viewProfile(employee)">View Profile</button>
-                <button type="button" (click)="editEmployee(employee)">Edit</button>
-                <button type="button" *ngIf="!employee.accountCreated" (click)="openCreateAccountDialog(employee)">Create Account</button>
-                <button type="button" (click)="archiveEmployee(employee)">Archive</button>
+                <button
+                  type="button"
+                  *ngIf="employee.active && hasPermission('EMPLOYEE_EDIT')"
+                  (click)="editEmployee(employee)">
+                  Edit
+                </button>
+                <button
+                  type="button"
+                  *ngIf="employee.active && !employee.accountCreated && hasPermission('EMPLOYEE_ACCOUNT_CREATE')"
+                  (click)="openCreateAccountDialog(employee)">
+                  Create Account
+                </button>
+                <button
+                  type="button"
+                  *ngIf="employee.active && hasPermission('EMPLOYEE_ARCHIVE')"
+                  (click)="archiveEmployee(employee)">
+                  Archive
+                </button>
+                <button
+                  type="button"
+                  *ngIf="!employee.active && hasPermission('EMPLOYEE_RESTORE')"
+                  (click)="restoreEmployee(employee)">
+                  Restore
+                </button>
               </div>
             </div>
           </td>
@@ -117,7 +182,11 @@
           <option [value]="0">Department *</option>
           <option *ngFor="let department of departments" [value]="department.id">{{ department.name }}</option>
         </select>
-        <input type="text" placeholder="Employee Number (optional)" [(ngModel)]="employeeForm.employeeNumber" name="employeeNumber">
+        <input
+          type="text"
+          placeholder="Employee Number (auto-generated if empty)"
+          [(ngModel)]="employeeForm.employeeNumber"
+          name="employeeNumber">
         <input type="text" placeholder="First Name *" [(ngModel)]="employeeForm.firstName" name="firstName">
         <input type="text" placeholder="Last Name *" [(ngModel)]="employeeForm.lastName" name="lastName">
         <input type="email" placeholder="Business Email *" [(ngModel)]="employeeForm.email" name="email">
@@ -144,11 +213,11 @@
         <select name="role" [(ngModel)]="accountForm.role">
           <option value="ROLE_MANAGER">Manager</option>
           <option value="ROLE_ADMIN">Administrator</option>
-          <option value="ROLE_DIRECTOR">Director</option>
+          <option *ngIf="isDirector()" value="ROLE_DIRECTOR">Director</option>
         </select>
       </div>
 
-      <div class="enterprise-dialog-footer">
+            <div class="enterprise-dialog-footer">
         <button type="button" class="enterprise-btn enterprise-btn-secondary" (click)="closeAccountDialog()">Cancel</button>
         <button type="button" class="enterprise-btn enterprise-btn-primary" (click)="createAccount()">Create Account</button>
       </div>

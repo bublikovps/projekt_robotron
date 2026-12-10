@@ -1,329 +1,151 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
 
-import { CommonModule }
-from '@angular/common';
+import { DepartmentsComponent } from '../departments/components/departments.component';
+import { EmployeesComponent } from '../employees/components/employees.component';
+import { ContractsComponent } from '../contracts/components/contracts.component';
+import { DevicesComponent } from '../devices/components/devices.component';
+import { SoftwareLicensesComponent } from '../software-licenses/components/software-licenses.component';
+import { DeviceAssignmentsComponent } from '../device-assignments/components/device-assignments.component';
+import { LicenseAssignmentsComponent } from '../license-assignments/components/license-assignments.component';
+import { AssetValueComponent } from '../reports/asset-value/asset-value.component';
+import { DepartmentAssetsComponent } from '../reports/department-assets/department-assets.component';
+import { ActiveDevicesComponent } from '../reports/active-devices/active-devices.component';
+import { ExpiringLicensesComponent } from '../reports/expiring-licenses/expiring-licenses.component';
+import { BreadcrumbComponent, BreadcrumbItem } from '../../../shared/components/breadcrumb/breadcrumb.component';
+import { AssetModelsComponent } from '../asset-models/components/asset-models.component';
+import { AuthService } from '../../../core/services/auth.service';
 
-import { DepartmentsComponent }
-from '../departments/components/departments.component';
-
-import { EmployeesComponent }
-from '../employees/components/employees.component';
-
-import { ContractsComponent }
-from '../contracts/components/contracts.component';
-
-import { DevicesComponent }
-from '../devices/components/devices.component';
-
-import { SoftwareLicensesComponent }
-from '../software-licenses/components/software-licenses.component';
-
-import { DeviceAssignmentsComponent }
-from '../device-assignments/components/device-assignments.component';
-
-import { LicenseAssignmentsComponent }
-from '../license-assignments/components/license-assignments.component';
-
-import { AssetValueComponent }
-from '../reports/asset-value/asset-value.component';
-
-import { DepartmentAssetsComponent }
-from '../reports/department-assets/department-assets.component';
-
-import { ActiveDevicesComponent }
-from '../reports/active-devices/active-devices.component';
-
-import { ExpiringLicensesComponent }
-from '../reports/expiring-licenses/expiring-licenses.component';
-
-import {
-  BreadcrumbComponent,
-  BreadcrumbItem
-} from '../../../shared/components/breadcrumb/breadcrumb.component';
-
-import { AssetModelsComponent }
-from '../asset-models/components/asset-models.component';
+type AssetArea = 'master-data' | 'operations' | 'analytics';
+type AssetModule =
+  | 'departments'
+  | 'employees'
+  | 'asset-models'
+  | 'contracts'
+  | 'devices'
+  | 'software-licenses'
+  | 'device-assignments'
+  | 'license-assignments'
+  | 'asset-value'
+  | 'department-assets'
+  | 'active-devices'
+  | 'expiring-licenses';
 
 @Component({
   selector: 'app-asset-management',
   standalone: true,
   imports: [
     CommonModule,
-
     BreadcrumbComponent,
-
     DepartmentsComponent,
     EmployeesComponent,
     AssetModelsComponent,
     ContractsComponent,
-
     DevicesComponent,
     SoftwareLicensesComponent,
     DeviceAssignmentsComponent,
     LicenseAssignmentsComponent,
-
     AssetValueComponent,
     DepartmentAssetsComponent,
     ActiveDevicesComponent,
     ExpiringLicensesComponent
   ],
-  templateUrl:
-    './asset-management.component.html',
-  styleUrls: [
-    './asset-management.component.css'
-  ]
+  templateUrl: './asset-management.component.html',
+  styleUrls: ['./asset-management.component.css']
 })
-export class AssetManagementComponent {
+export class AssetManagementComponent implements OnInit {
+  selectedArea: AssetArea = 'master-data';
+  selectedModule: AssetModule = 'departments';
 
-  selectedArea:
-    | 'master-data'
-    | 'operations'
-    | 'analytics'
-    =
-    'master-data';
+  constructor(private authService: AuthService) {}
 
-  selectedModule:
-    | 'departments'
-    | 'employees'
-    | 'asset-models'
-    | 'contracts'
-    | 'devices'
-    | 'software-licenses'
-    | 'device-assignments'
-    | 'license-assignments'
-    | 'asset-value'
-    | 'department-assets'
-    | 'active-devices'
-    | 'expiring-licenses'
-    =
-    'departments';
+  ngOnInit(): void {
+    this.selectInitialAvailableAreaAndModule();
+  }
 
-  selectArea(
-    area:
-      | 'master-data'
-      | 'operations'
-      | 'analytics'
-  ): void {
+  hasPermission(permission: string): boolean {
+    return this.authService.hasPermission(permission);
+  }
 
-    this.selectedArea = area;
+  hasAnyPermission(permissions: string[]): boolean {
+    return this.authService.hasAnyPermission(permissions);
+  }
 
-    switch (area) {
+  canViewMasterData(): boolean {
+    return this.hasAnyPermission(['DEPARTMENT_READ', 'EMPLOYEE_READ', 'DEVICE_READ', 'CONTRACT_READ']);
+  }
 
-      case 'master-data':
+  canViewOperations(): boolean {
+    return this.hasAnyPermission(['DEVICE_READ', 'LICENSE_READ', 'ASSIGNMENT_READ', 'LICENSE_ASSIGNMENT_READ']);
+  }
 
-        this.selectedModule =
-          'departments';
+  canViewAnalytics(): boolean {
+    return this.hasPermission('REPORT_VIEW');
+  }
 
-        break;
-
-      case 'operations':
-
-        this.selectedModule =
-          'devices';
-
-        break;
-
-      case 'analytics':
-
-        this.selectedModule =
-          'asset-value';
-
-        break;
+  private selectInitialAvailableAreaAndModule(): void {
+    if (this.canViewMasterData()) {
+      this.selectArea('master-data');
+    } else if (this.canViewOperations()) {
+      this.selectArea('operations');
+    } else if (this.canViewAnalytics()) {
+      this.selectArea('analytics');
     }
   }
 
-  selectModule(
-    module:
-      | 'departments'
-      | 'employees'
-      | 'asset-models'
-      | 'contracts'
-      | 'devices'
-      | 'software-licenses'
-      | 'device-assignments'
-      | 'license-assignments'
-      | 'asset-value'
-      | 'department-assets'
-      | 'active-devices'
-      | 'expiring-licenses'
-  ): void {
+  selectArea(area: AssetArea): void {
+    this.selectedArea = area;
 
+    if (area === 'master-data') {
+      if (this.hasPermission('DEPARTMENT_READ')) this.selectedModule = 'departments';
+      else if (this.hasPermission('EMPLOYEE_READ')) this.selectedModule = 'employees';
+      else if (this.hasPermission('DEVICE_READ')) this.selectedModule = 'asset-models';
+      else if (this.hasPermission('CONTRACT_READ')) this.selectedModule = 'contracts';
+      return;
+    }
+
+    if (area === 'operations') {
+      if (this.hasPermission('DEVICE_READ')) this.selectedModule = 'devices';
+      else if (this.hasPermission('LICENSE_READ')) this.selectedModule = 'software-licenses';
+      else if (this.hasPermission('ASSIGNMENT_READ')) this.selectedModule = 'device-assignments';
+      else if (this.hasPermission('LICENSE_ASSIGNMENT_READ')) this.selectedModule = 'license-assignments';
+      return;
+    }
+
+    this.selectedModule = 'asset-value';
+  }
+
+  selectModule(module: AssetModule): void {
     this.selectedModule = module;
   }
 
-  get breadcrumbItems():
-    BreadcrumbItem[] {
+  get breadcrumbItems(): BreadcrumbItem[] {
+    const areaLabels: Record<AssetArea, string> = {
+      'master-data': 'Master Data',
+      operations: 'Operations',
+      analytics: 'Analytics'
+    };
 
-    const items:
-      BreadcrumbItem[] = [
+    const moduleLabels: Record<AssetModule, string> = {
+      departments: 'Departments',
+      employees: 'Employees',
+      'asset-models': 'Asset Models',
+      contracts: 'Contracts',
+      devices: 'Devices',
+      'software-licenses': 'Software Licenses',
+      'device-assignments': 'Device Assignments',
+      'license-assignments': 'License Assignments',
+      'asset-value': 'Asset Value',
+      'department-assets': 'Department Assets',
+      'active-devices': 'Active Devices',
+      'expiring-licenses': 'Expiring Licenses'
+    };
 
-      {
-        label:
-          'Arbeitsbereich',
-
-        route:
-          '/dashboard'
-      },
-
-      {
-        label:
-          'Asset Management',
-
-        route:
-          '/asset-management'
-      }
-
+    return [
+      { label: 'Arbeitsbereich', route: '/dashboard' },
+      { label: 'Asset Management', route: '/asset-management' },
+      { label: areaLabels[this.selectedArea] },
+      { label: moduleLabels[this.selectedModule] }
     ];
-
-    if (
-      this.selectedArea ===
-      'master-data'
-    ) {
-
-      items.push({
-
-        label:
-          'Master Data'
-
-      });
-
-    } else if (
-      this.selectedArea ===
-      'operations'
-    ) {
-
-      items.push({
-
-        label:
-          'Operations'
-
-      });
-
-    } else {
-
-      items.push({
-
-        label:
-          'Analytics'
-
-      });
-    }
-
-    switch (
-      this.selectedModule
-    ) {
-
-      case 'departments':
-
-        items.push({
-          label:
-            'Departments'
-        });
-
-        break;
-
-      case 'employees':
-
-        items.push({
-          label:
-            'Employees'
-        });
-
-        break;
-
-      case 'asset-models':
-
-        items.push({
-
-          label:
-            'Asset Models'
-
-        });
-
-        break;
-
-      case 'contracts':
-
-        items.push({
-          label:
-            'Contracts'
-        });
-
-        break;
-
-      case 'devices':
-
-        items.push({
-          label:
-            'Devices'
-        });
-
-        break;
-
-      case 'software-licenses':
-
-        items.push({
-          label:
-            'Software Licenses'
-        });
-
-        break;
-
-      case 'device-assignments':
-
-        items.push({
-          label:
-            'Device Assignments'
-        });
-
-        break;
-
-      case 'license-assignments':
-
-        items.push({
-          label:
-            'License Assignments'
-        });
-
-        break;
-
-      case 'asset-value':
-
-        items.push({
-          label:
-            'Asset Value'
-        });
-
-        break;
-
-      case 'department-assets':
-
-        items.push({
-          label:
-            'Department Assets'
-        });
-
-        break;
-
-      case 'active-devices':
-
-        items.push({
-          label:
-            'Active Devices'
-        });
-
-        break;
-
-      case 'expiring-licenses':
-
-        items.push({
-          label:
-            'Expiring Licenses'
-        });
-
-        break;
-    }
-
-    return items;
   }
 }
